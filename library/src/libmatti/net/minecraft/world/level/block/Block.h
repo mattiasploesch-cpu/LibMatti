@@ -24,6 +24,9 @@ typedef struct LIBMATTI_MC_Block
     LIBMATTI_MC_BlockBehaviour_Properties *properties;
 // Java: private final StateDefinition<Block, BlockState> stateDefinition
     LIBMATTI_MC_StateDefinition *stateDefinition;
+// Java: private BlockState defaultBlockState - the registerDefaultState(...)
+    // result of the block constructor, NULL until it is assigned
+    LIBMATTI_MC_BlockState *defaultState;
 } LIBMATTI_MC_Block;
 
 // Java: Block(Properties) - the empty state definition (register(id, properties))
@@ -36,8 +39,11 @@ LIBMATTI_MC_Block *LIBMATTI_MC_Block_NewWithProperties(LIBMATTI_MC_BlockBehaviou
 LIBMATTI_MC_Block *LIBMATTI_MC_Block_NewWithPropertiesAndStateDefinition(
         LIBMATTI_MC_BlockBehaviour_Properties *properties, LIBMATTI_MC_StateDefinition *stateDefinition);
 
-// Java: public BlockState defaultBlockState()
+// Java: public BlockState defaultBlockState() - the registerDefaultState value,
+// or the first state of the definition when the constructor set none
 LIBMATTI_MC_BlockState *LIBMATTI_MC_Block_DefaultBlockState(const LIBMATTI_MC_Block *block);
+// Java: protected final void registerDefaultState(BlockState)
+void LIBMATTI_MC_Block_SetDefaultBlockState(LIBMATTI_MC_Block *block, LIBMATTI_MC_BlockState *state);
 // Java: public StateDefinition<Block, BlockState> getStateDefinition()
 LIBMATTI_MC_StateDefinition *LIBMATTI_MC_Block_GetStateDefinition(const LIBMATTI_MC_Block *block);
 // Java: BlockStateBase.getBlock() side - the registry key of this block

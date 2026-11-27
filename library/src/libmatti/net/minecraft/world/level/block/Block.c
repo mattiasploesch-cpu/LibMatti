@@ -65,7 +65,16 @@ LIBMATTI_MC_Block *LIBMATTI_MC_Block_NewWithStateDefinition(LIBMATTI_MC_StateDef
 // Java: public BlockState defaultBlockState()
 LIBMATTI_MC_BlockState *LIBMATTI_MC_Block_DefaultBlockState(const LIBMATTI_MC_Block *block)
 {
+    if (block->defaultState != NULL)
+        return block->defaultState;
     return (LIBMATTI_MC_BlockState *) LIBMATTI_MC_StateDefinition_Any(block->stateDefinition);
+}
+
+// Java: protected final void registerDefaultState(BlockState)
+void LIBMATTI_MC_Block_SetDefaultBlockState(LIBMATTI_MC_Block *block, LIBMATTI_MC_BlockState *state)
+{
+    if (block != NULL)
+        block->defaultState = state;
 }
 
 // Java: public StateDefinition<Block, BlockState> getStateDefinition()

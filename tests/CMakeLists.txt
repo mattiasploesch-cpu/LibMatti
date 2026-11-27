@@ -92,6 +92,10 @@ add_test(NAME itemstack COMMAND test_itemstack)
 matti_test(test_level level/LevelHarness.c)
 add_test(NAME level COMMAND test_level)
 
+# worldstream: P4.6 - streamed 3x3 chunk source, section registration and unload
+matti_test(test_worldstream worldstream/WorldStreamHarness.c)
+add_test(NAME worldstream COMMAND test_worldstream)
+
 # entity: the P5.1 core - EntityType registry, Entity base (pos/rot/bbox, tags,
 # NBT round trip), vanilla entity constants, Level add/remove/query
 matti_test(test_entity entity/EntityHarness.c)
@@ -107,6 +111,14 @@ add_test(NAME player COMMAND test_player)
 # noBlockCollision, the per-axis collide sweep and the Entity move path
 matti_test(test_physics physics/PhysicsHarness.c)
 add_test(NAME physics COMMAND test_physics)
+
+# ---------------------------------------------------------------------------
+# raycast: the P5.4 core - ClipContext / HitResult / BlockHitResult through
+# BlockGetter.clip (traverseBlocks + VoxelShape.clip), the crosshair pick
+# ---------------------------------------------------------------------------
+
+matti_test(test_raycast raycast/RaycastHarness.c)
+add_test(NAME raycast COMMAND test_raycast)
 
 # ao: the P4.4 AO kernel over a real level (BlockColors providers, shade table,
 # the tesselate paths through the dispatcher)
@@ -171,6 +183,21 @@ add_test(NAME shader COMMAND test_shader
 matti_test(test_texture texture/TextureHarness.c)
 add_test(NAME texture COMMAND test_texture
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+# ---------------------------------------------------------------------------
+# modapi: the public MattiForge block/item registration helpers
+# ---------------------------------------------------------------------------
+
+matti_test(test_modapi modapi/ModApiHarness.c)
+add_test(NAME modapi COMMAND test_modapi)
+
+# ---------------------------------------------------------------------------
+# datagen: DataProvider.saveStable, DataGenerator provider lifecycle, merge and
+# GatherDataEvent/DataGeneratorConfig (the NeoForge datagen surface)
+# ---------------------------------------------------------------------------
+
+matti_test(test_datagen datagen/DatagenHarness.c)
+add_test(NAME datagen COMMAND test_datagen)
 
 # ---------------------------------------------------------------------------
 # brigadier: dispatcher parse/execute/usage over the ported command tree
@@ -288,3 +315,10 @@ get_property(MATTI_ALL_TESTS DIRECTORY PROPERTY TESTS)
 if(MATTI_ALL_TESTS)
   set_tests_properties(${MATTI_ALL_TESTS} PROPERTIES TIMEOUT 30)
 endif()
+
+# ---------------------------------------------------------------------------
+# itemregistry: ItemRegistry facade for registry lookups and queries
+# ---------------------------------------------------------------------------
+
+matti_test(test_itemregistry itemregistry/ItemRegistryHarness.c)
+add_test(NAME itemregistry COMMAND test_itemregistry)
