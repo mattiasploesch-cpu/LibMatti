@@ -1,0 +1,2840 @@
+{
+  "version": 2,
+  "skills": {
+    "Erlang Concurrency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/erlang/skills/erlang-concurrency/SKILL.md",
+      "computedHash": "a4ecc09f428e7aa377260636480aee7271c0cb8162a66db6974aad5936e7b491"
+    },
+    "Erlang Distribution": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/erlang/skills/erlang-distribution/SKILL.md",
+      "computedHash": "3f2d346118aa21b87c89a35941403343dce4bc8529cd4130c866d8b3132a78be"
+    },
+    "Erlang OTP Behaviors": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/erlang/skills/erlang-otp-behaviors/SKILL.md",
+      "computedHash": "06aa64e30e749432a4e879306d129a1156ba3bde252ca95c9500e6ddafb159d7"
+    },
+    "Gleam Actor Model": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/gleam/skills/gleam-actor-model/SKILL.md",
+      "computedHash": "9e1ca8c133d852398e88ee9e96d87c1f0069f57f3d22191f81a19e9b6f39c787"
+    },
+    "Gleam Erlang Interop": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/gleam/skills/gleam-interop/SKILL.md",
+      "computedHash": "729bbdf1697415b1f3876418406ef6f6a13e5dc9ffe4842a52ee7205f1be6935"
+    },
+    "Gleam Type System": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/gleam/skills/gleam-type-system/SKILL.md",
+      "computedHash": "083f6531097ab87082bd3d7c229464d48290d0f58296a846cca26daefcdb5166"
+    },
+    "Kotlin Coroutines": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/kotlin/skills/kotlin-coroutines/SKILL.md",
+      "computedHash": "b63aab4538116155b0334192786ccaef38ad32027f6c8773717629c31f944ebb"
+    },
+    "Kotlin DSL Patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/kotlin/skills/kotlin-dsl-patterns/SKILL.md",
+      "computedHash": "8f30537098958397d95c787c7aca1cdc0dc836cbacd9c9c512b5fabf2fbc62ff"
+    },
+    "Kotlin Null Safety": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/kotlin/skills/kotlin-null-safety/SKILL.md",
+      "computedHash": "aa252880dd69b00058cdb0a1563b5ae0051fb3a0de0a918c4cc9784ad70344a4"
+    },
+    "Lua C Integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/lua/skills/lua-c-integration/SKILL.md",
+      "computedHash": "320d46e6558524a517daeddfc31aff3587eea93a6baec0e7d296b971cf1de3d6"
+    },
+    "Lua Coroutines": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/lua/skills/lua-coroutines/SKILL.md",
+      "computedHash": "da1d4850281f646100fdc7ff63906d4538627fe1e091aef283f1f8bf1cead641"
+    },
+    "Lua Tables Patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/lua/skills/lua-tables-patterns/SKILL.md",
+      "computedHash": "d74261f9acecf60aeec22677dea0e6cf191fa506459b4e35fe5e2f3cd53d3f0b"
+    },
+    "Nim C Interop": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/nim/skills/nim-c-interop/SKILL.md",
+      "computedHash": "89d3ca47ea037b146c29f81ff2f9e0a82e296837daffa4b1eb47eca21c9799fc"
+    },
+    "Nim Memory Management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/nim/skills/nim-memory-management/SKILL.md",
+      "computedHash": "fedbbe9346802cffd3cc6c1fd8210aa38f674972d409a478896f65b1dce24799"
+    },
+    "Nim Metaprogramming": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/nim/skills/nim-metaprogramming/SKILL.md",
+      "computedHash": "cab822eec52e6614d0d011d979643ffa5ff08187c4be0c960ff7a443d518365d"
+    },
+    "Objective-C ARC Patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/objective-c/skills/objc-arc-patterns/SKILL.md",
+      "computedHash": "0e62cd2d1e66b737848e5976accb87fe900301d04d6cc0a0d817653f751bbc6a"
+    },
+    "Objective-C Blocks and GCD": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/objective-c/skills/objc-blocks-gcd/SKILL.md",
+      "computedHash": "b10d7a5e7e0b07575e43697da8d26550ae8cf7fbd0617a41540d89d9bb2281c8"
+    },
+    "Objective-C Protocols and Categories": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/objective-c/skills/objc-protocols-categories/SKILL.md",
+      "computedHash": "20fb9b7559b18c3f00487f1b44a6125c9557e2f7681a61fa3a8def5dae3bfae6"
+    },
+    "PHP Composer and Autoloading": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/php/skills/php-composer-autoloading/SKILL.md",
+      "computedHash": "b64c414d8539d9bfea2aaba554fc8f5cf29210cdbf1b74cfb3e14cd87e43808f"
+    },
+    "PHP Modern Features": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/php/skills/php-modern-features/SKILL.md",
+      "computedHash": "ae95502330f19d2c491916a9ad699d01f3f1dc7a4ed06f8eb99b10414a37296c"
+    },
+    "PHP Security Patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/php/skills/php-security-patterns/SKILL.md",
+      "computedHash": "c26f16e403cd82c7f161b343e9bb254e37700682fe04fc698d5b20eb3e100b5e"
+    },
+    "Scala Collections": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/scala/skills/scala-collections/SKILL.md",
+      "computedHash": "6ab3f5d4fc3ceba064d55efb5cb95d0a5b214f7eb2f80df93d2e2304347433d3"
+    },
+    "Scala Functional Patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/scala/skills/scala-functional-patterns/SKILL.md",
+      "computedHash": "d8a8b1c4b5a95a5afe9849e21dd0abad0d093ab79658f61b08d729e0ece2ebf8"
+    },
+    "Scala Type System": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/scala/skills/scala-type-system/SKILL.md",
+      "computedHash": "df577382097c5cedaf77affd9babbb0b5055bf29ea68f9145cc58d7b2d61cf5f"
+    },
+    "Swift Concurrency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/swift/skills/swift-concurrency/SKILL.md",
+      "computedHash": "918dc574f5ed4020d81d1beb2d2d68d57836d9cfe22201ab07c81f177d6e5313"
+    },
+    "Swift Optionals Patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/swift/skills/swift-optionals-patterns/SKILL.md",
+      "computedHash": "8eab2ce4811571ae2fd3c2e19141261669730c51bb881fdfb9eb279f1cab55ab"
+    },
+    "Swift Protocol-Oriented Programming": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/swift/skills/swift-protocol-oriented/SKILL.md",
+      "computedHash": "3d35e34b53577c6978e63bda98ebc9b5403aa08340b4104673145366e2e9ad59"
+    },
+    "absinthe-resolvers": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/absinthe-graphql/skills/absinthe-resolvers/SKILL.md",
+      "computedHash": "47f42c49d758358cd8a2c4ef31af4a1581cb35bc9046433a03fba1cdbe06b831"
+    },
+    "absinthe-schema": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/absinthe-graphql/skills/absinthe-schema/SKILL.md",
+      "computedHash": "8f26969ee4d6db306ece9ec6730bd3a46abbb70ce858d28c8c563143d4e0ab02"
+    },
+    "absinthe-subscriptions": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/absinthe-graphql/skills/absinthe-subscriptions/SKILL.md",
+      "computedHash": "71be88428af905e2140fb2612d3f296b19dad8f40fdf4251fcc9b385a86ca211"
+    },
+    "act-docker-setup": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/act/skills/act-docker-setup/SKILL.md",
+      "computedHash": "36cdfd44d3323ecdcc11cd12aedf0353ec48b545454420b8472f7b989b3573af"
+    },
+    "act-local-testing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/act/skills/act-local-testing/SKILL.md",
+      "computedHash": "73dfba246d455c6dcd225e373d733112eb7cd2f9052fad4fce58deddf599c3a8"
+    },
+    "act-workflow-syntax": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/act/skills/act-workflow-syntax/SKILL.md",
+      "computedHash": "29c58fc86fce721bed09c2db5114043f12d9fc27687cff047df295699f18b6ca"
+    },
+    "ameba-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/ameba/skills/ameba-configuration/SKILL.md",
+      "computedHash": "60978a3ab45c2fd3bf4fba529de722682a373039e9bd0495916dbaec588841ac"
+    },
+    "ameba-custom-rules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/ameba/skills/ameba-custom-rules/SKILL.md",
+      "computedHash": "ad69af7e52d47df624649abc21c4bede50f16c92f3c9b3d24b2b992d701fab7f"
+    },
+    "ameba-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/ameba/skills/ameba-integration/SKILL.md",
+      "computedHash": "820e2887e28f08a751b1b6973859433126127a750fddd0b1fb88fa4aa1177686"
+    },
+    "analyze-performance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/sentry/skills/analyze-performance/SKILL.md",
+      "computedHash": "52e36c8423fdaa6e82e6153c2e4aad7cc828e94e4728466c33582966be564100"
+    },
+    "android-architecture": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/android/skills/android-architecture/SKILL.md",
+      "computedHash": "0c24656d086899bb976b789f7dedc53cc73c8f10f7efc13512445d82ae9806ec"
+    },
+    "android-jetpack-compose": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/android/skills/jetpack-compose/SKILL.md",
+      "computedHash": "ad4cec5dbd21c34b89994e0b578bb6d491efaca94e097d59af9d959feb64bf04"
+    },
+    "android-kotlin-coroutines": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/android/skills/kotlin-coroutines/SKILL.md",
+      "computedHash": "61b27a12969d8ba53c0396f5fa4e9051acdbcaaf90753ce44ffaf4b0a53379e4"
+    },
+    "angular-dependency-injection": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/angular/skills/angular-dependency-injection/SKILL.md",
+      "computedHash": "d942773023ad5cd8ebfa6126d2bf72eccb87ea5b7ea037cca7988c2d8d8796bc"
+    },
+    "angular-rxjs-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/angular/skills/angular-rxjs-patterns/SKILL.md",
+      "computedHash": "dad72924afaa1590e59bd77301f5eefe9eea1a3c648171300becbf3cf045d2dd"
+    },
+    "angular-signals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/angular/skills/angular-signals/SKILL.md",
+      "computedHash": "7dc344dda8e33ba82502386c75534db8ddbca60820fb7d191b2a2c5fcf162c78"
+    },
+    "ansible-inventory": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/ansible/skills/ansible-inventory/SKILL.md",
+      "computedHash": "8f3eab47d17807c4322706abdf42059f6b1875822021827ca156709ba763e88e"
+    },
+    "ansible-playbooks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/ansible/skills/ansible-playbooks/SKILL.md",
+      "computedHash": "6aa71e0a85b56e48c45d9739ef44e7c2c3127cec6daebbe508837facef454b28"
+    },
+    "ansible-roles": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/ansible/skills/ansible-roles/SKILL.md",
+      "computedHash": "af16f563ca5837406137d913b713b0b240fae0e734676d3619981081c60d8d78"
+    },
+    "apollo-caching-strategies": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/apollo-graphql/skills/apollo-caching-strategies/SKILL.md",
+      "computedHash": "d9515449922727decaa0f4618ca3fd4b45b6dc529bc778aa1ab3696892f25de2"
+    },
+    "apollo-client-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/apollo-graphql/skills/apollo-client-patterns/SKILL.md",
+      "computedHash": "3c32e76dbbb16e3165d8940946436217835be90208ca7f69ba6f6558aa87e511"
+    },
+    "apollo-server-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/apollo-graphql/skills/apollo-server-patterns/SKILL.md",
+      "computedHash": "39f4da60e7a724983f845545d4a99dd2724bb84a60777039ebb82b0853f1e62b"
+    },
+    "architect": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/architect/SKILL.md",
+      "computedHash": "fadecc0bc8557dfdcbd900f1068ea6f27fd78fdd74469eb7e1b0edb92ed03fe5"
+    },
+    "atomic-design-atoms": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/atomic-design/skills/atomic-design-atoms/SKILL.md",
+      "computedHash": "8f4d956d59c87ffe5f79acb7b6a6a982ceb6b35b8dfddce05a4148cd55d036ba"
+    },
+    "atomic-design-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/atomic-design/skills/atomic-design-fundamentals/SKILL.md",
+      "computedHash": "d58c3a26d6038c0979bcf000eb1b87f095a4d8bb2e391d1ddc48cd11f636ee99"
+    },
+    "atomic-design-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/atomic-design/skills/atomic-design-integration/SKILL.md",
+      "computedHash": "0a0ff8ffbe625a3e9ecd2498c8249209a170d1d5024fad3228e2176751f5d182"
+    },
+    "atomic-design-molecules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/atomic-design/skills/atomic-design-molecules/SKILL.md",
+      "computedHash": "606410f3fdcc67187e570b06de4eb7b68787050b3e2ef63aebd245b4206690b5"
+    },
+    "atomic-design-organisms": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/atomic-design/skills/atomic-design-organisms/SKILL.md",
+      "computedHash": "3dcd0248aeddbf5573c0eb37b9115ac374e38fb78611afd397d18064ea27457e"
+    },
+    "atomic-design-quarks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/atomic-design/skills/atomic-design-quarks/SKILL.md",
+      "computedHash": "de6fa1799c4dd8886f7dd4448f2b57e1638828c8f8129d0da04fcb88edf96c47"
+    },
+    "atomic-design-templates": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/atomic-design/skills/atomic-design-templates/SKILL.md",
+      "computedHash": "1ca5ed6eb108b6e9b2512764f8ff396030c8096b2ff6914a5e0399b746baeaf8"
+    },
+    "baseline-restorer": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/baseline-restorer/SKILL.md",
+      "computedHash": "d43219940053ea34349e6032bc25fb929aa737ea033fa2bd4c385c6f6af23023"
+    },
+    "bdd-collaboration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/bdd/skills/bdd-collaboration/SKILL.md",
+      "computedHash": "078f791898e2dd9084aec081275157c1973cbe0c127bca1dfc9d7f7ff974424a"
+    },
+    "bdd-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/bdd/skills/bdd-patterns/SKILL.md",
+      "computedHash": "a61f5a0a5c940b5f0f3c8242891e830a3f5f6be38cd43b1a79e4966b60766552"
+    },
+    "bdd-principles": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/bdd/skills/bdd-principles/SKILL.md",
+      "computedHash": "ce512c631928bdfedea871ed6e4fd0a01012e6e441168ef51b838f7fb67c5900"
+    },
+    "bdd-scenarios": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/bdd/skills/bdd-scenarios/SKILL.md",
+      "computedHash": "ae50d92af92f77e74a4b366580b139137963d31d8d39da8fc6bd00fa88d658ae"
+    },
+    "biome-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/biome/skills/biome-configuration/SKILL.md",
+      "computedHash": "d5921dc11fb06e3e29ed4354a627837ddad9692ced107a98ec52636afb360e9b"
+    },
+    "biome-formatting": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/biome/skills/biome-formatting/SKILL.md",
+      "computedHash": "ec78d2cf24bbfecb9c245fb90c9bd10a6c96fe6ebfb97db1768614a646c02e3d"
+    },
+    "biome-linting": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/biome/skills/biome-linting/SKILL.md",
+      "computedHash": "0b94e13a131c50ea851799ec4eb8157ae227f031d4628a6dd42cd8cc26533548"
+    },
+    "blueprints-maintenance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/blueprints/skills/blueprints-maintenance/SKILL.md",
+      "computedHash": "f54a40ad96e2f3bfd5363f9492e1af0c55b164cffcad57c73b1b9e7db26cd445"
+    },
+    "blueprints-organization": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/blueprints/skills/blueprints-organization/SKILL.md",
+      "computedHash": "51c17f863816005864524bb5814f5c5475aa00f2cda4cbeb6cda76f5bba3945d"
+    },
+    "blueprints-writing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/blueprints/skills/blueprints-writing/SKILL.md",
+      "computedHash": "f2fe549bebedfaa517814e91d22d69e49730071e8d2d205e9ce2402523707597"
+    },
+    "boy-scout-rule": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/boy-scout-rule/SKILL.md",
+      "computedHash": "018fbd43b2c143e8135877f20c7caef816b260bef2276b971aebb66c509fa8ae"
+    },
+    "bun-bundler": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/bun/skills/bun-bundler/SKILL.md",
+      "computedHash": "b547f15c3c7d1a2bc72d5dec64da30f2a95a37b428bf026486307aef2d2b9afd"
+    },
+    "bun-package-manager": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/bun/skills/bun-package-manager/SKILL.md",
+      "computedHash": "9a41df9b7cef461f35c806f18500f12827a0d8dd84e03baabe48956a9d0eae5c"
+    },
+    "bun-runtime": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/bun/skills/bun-runtime/SKILL.md",
+      "computedHash": "2475b9c416681f38b2ca2bf54d791a13b96c42f54e31f1cefe62181d6557cd83"
+    },
+    "bun-sqlite": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/bun/skills/bun-sqlite/SKILL.md",
+      "computedHash": "f162b6a1c985dc21e31594de600069fca6b3cd55c4f9a0a4915ac9d5894c8b84"
+    },
+    "bun-testing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/bun/skills/bun-testing/SKILL.md",
+      "computedHash": "1a278a3bf17e75d2b6a591d6c02f86c6fceabfb84d3618e730a90db92c37a0db"
+    },
+    "c-data-structures": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/c/skills/c-data-structures/SKILL.md",
+      "computedHash": "9506a47789f0b7b72bf4ab0f9b7d080cd319a2c693a28c3dbd38966d31972daa"
+    },
+    "c-memory-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/c/skills/c-memory-management/SKILL.md",
+      "computedHash": "e4c04ab3a34c7bbf5fa0ea257e2d973a99f730708864b2d09e8bc13f3a2dc9a8"
+    },
+    "c-systems-programming": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/c/skills/c-systems-programming/SKILL.md",
+      "computedHash": "14bb7a6d555e69e0a905cb14298dfb17b320f1fde0576ff2a3097456d7ce1507"
+    },
+    "check-releases": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/sentry/skills/check-releases/SKILL.md",
+      "computedHash": "bd892cb1019a478a887282fe33a9b2b45697b17f632b6905e9f5f763c44ef844"
+    },
+    "checkstyle-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/checkstyle/skills/checkstyle-configuration/SKILL.md",
+      "computedHash": "88bcb5688d9c2648c0c36967bda8da186f333e741a07bf72f0d7c1f6e28a7ff3"
+    },
+    "checkstyle-custom": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/checkstyle/skills/checkstyle-custom/SKILL.md",
+      "computedHash": "b433e0c7b416e3d1d2eb71e58c38cce8f31df4ea724f14a9c9bdb9947467b8d3"
+    },
+    "checkstyle-rules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/checkstyle/skills/checkstyle-rules/SKILL.md",
+      "computedHash": "970d8c08825eb90563da2553b3480de2fd1ef9420ea5cc8121e30fe45a214e98"
+    },
+    "claude-agent-sdk-agent-creation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/agent-sdk/skills/agent-creation/SKILL.md",
+      "computedHash": "7338217c7502271ca903cdb4d6834f998e3bd5bb685936d490775ab10b7f5dd3"
+    },
+    "claude-agent-sdk-context-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/agent-sdk/skills/context-management/SKILL.md",
+      "computedHash": "3d3afdd0b6c27f620480b38a0f3a42fed7b27c67872f7350f7ab753d2981a197"
+    },
+    "claude-agent-sdk-tool-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/agent-sdk/skills/tool-integration/SKILL.md",
+      "computedHash": "61a3070b1f83559cc23cd9ca3c5a7230465d835b0d958ae007f4e85ca4fb0e33"
+    },
+    "clippy-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/clippy/skills/clippy-configuration/SKILL.md",
+      "computedHash": "1d944720c67440c0b88fdd3f47f60977b8c3f6a03549e83a15dfef4313d97a03"
+    },
+    "clippy-custom": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/clippy/skills/clippy-custom/SKILL.md",
+      "computedHash": "6bbc9e210f787f3dd80a26925f0ef0a489ce811c933fde754c1de969e430b9cd"
+    },
+    "clippy-lints": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/clippy/skills/clippy-lints/SKILL.md",
+      "computedHash": "1434d59e419b3857ee9f845a748f5226b803fb2c7d7faa9305e77cd38cd3a1dd"
+    },
+    "cocoapods-podspec-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cocoapods/skills/podspec-fundamentals/SKILL.md",
+      "computedHash": "3d423a15164a774f679d57c131372bbfcf55e754346605028d6d9b00115b7656"
+    },
+    "cocoapods-privacy-manifests": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cocoapods/skills/privacy-manifests/SKILL.md",
+      "computedHash": "11698c8a06560ab4a2b5106d7d4989a0b3ae7df6919e7efea5467aaf97c3d73a"
+    },
+    "cocoapods-publishing-workflow": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cocoapods/skills/publishing-workflow/SKILL.md",
+      "computedHash": "f196076466166d72d5f6644ce51f98bef9c4dcb0f027ad86c1b1af85fcb0408a"
+    },
+    "cocoapods-subspecs-organization": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cocoapods/skills/subspecs-organization/SKILL.md",
+      "computedHash": "a05ec3077a8c3196218ba9108784619045cc4f3d3502d00404a438820f5b2ac1"
+    },
+    "cocoapods-test-specs": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cocoapods/skills/test-specs/SKILL.md",
+      "computedHash": "b29e9d93fb3a2704b4aece0d46592aa1528d471bb42c639a7e8e9a0b67f435e3"
+    },
+    "code-annotation-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/notetaker/skills/code-annotation-patterns/SKILL.md",
+      "computedHash": "73c67de51544787f5ca71f25fe161b6c835f510b0d14bbdfae5ddc5a254ebff3"
+    },
+    "code-review": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/code-review/SKILL.md",
+      "computedHash": "b465a048f20ad0addaf605b8dab5ad972933378141e346d5f83577f98b3fc1bd"
+    },
+    "comment": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/comment/SKILL.md",
+      "computedHash": "8c4c20366ae28af33ab56a85902c44ecb321dc71b0f20a56d9c59a745a36c9d7"
+    },
+    "complete": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/complete/SKILL.md",
+      "computedHash": "9beffae82e57da1a77de8b8a2fc07f3cf7909dd09fd55296a262c2c1f6903f4c"
+    },
+    "cpp-modern-features": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/cpp/skills/cpp-modern-features/SKILL.md",
+      "computedHash": "3615207df63f4a73682d2e4c5c00cb0615ce8d5d71a20d62913c02f10b019214"
+    },
+    "cpp-smart-pointers": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/cpp/skills/cpp-smart-pointers/SKILL.md",
+      "computedHash": "279e1cb7f43dfe68b7fdac54d0da856228edb677471dd0b8b8fda2c4e5978df6"
+    },
+    "cpp-templates-metaprogramming": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/cpp/skills/cpp-templates-metaprogramming/SKILL.md",
+      "computedHash": "1b5bb5c6428cd46b96f01fbcdf570b031c925ebf3c04f58df90e100e300b1cc9"
+    },
+    "create": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/create/SKILL.md",
+      "computedHash": "8fd42b934d72789cad2e268c33fd725cc6cd7d581277285751e7147bc82bd370"
+    },
+    "create-blueprint": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/blueprints/skills/create-blueprint/SKILL.md",
+      "computedHash": "372f76f63063151c458cbd3a79686cb117e75e92eec9b2a05f5423fc211c194e"
+    },
+    "create-issue": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/github/skills/create-issue/SKILL.md",
+      "computedHash": "eb3e2a2c9cfdba74684efb540664f871ef2da271703975b168a270fb64a31d8d"
+    },
+    "create-mr": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/gitlab/skills/create-mr/SKILL.md",
+      "computedHash": "5a76d72e8c2440b0f45c3c30fd6f123c46f20a5e85aef9be851a67b2024941df"
+    },
+    "create-pr": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/github/skills/create-pr/SKILL.md",
+      "computedHash": "67cba4d66086515a0f52637068473e309e0e9282fc3067dbb352e43d74fc4c94"
+    },
+    "create-sop": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/agent-sop/skills/create-sop/SKILL.md",
+      "computedHash": "8b96fbbcb2021c5b937aef2b1077cda15650c93485f6836c01372379bda2aaa6"
+    },
+    "credo-checks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/credo/skills/credo-checks/SKILL.md",
+      "computedHash": "950a7f81a52ea8ad3dc0de191e57f47a854141c55b0b2a3851ef6ee9289e15f0"
+    },
+    "credo-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/credo/skills/credo-configuration/SKILL.md",
+      "computedHash": "5559f5f837bb180e26288a6ecbe781150f48ddbcc6d216db02d4d79a88eee22d"
+    },
+    "credo-custom-checks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/credo/skills/credo-custom-checks/SKILL.md",
+      "computedHash": "c152b0065abcb45ac32b756054774aaffe4c388078eda586955851ec9ea431e2"
+    },
+    "crystal-concurrency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/crystal/skills/crystal-concurrency/SKILL.md",
+      "computedHash": "c8b52055882aa6a829da483f9cb38aafc09ef63ee224abd8bdf625b0421d51a1"
+    },
+    "crystal-engineer": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/crystal/skills/crystal-engineer/SKILL.md",
+      "computedHash": "2608b18f9fd167ff73f006d5619f67d1ea09dde0f505f19fc3226389d5b6129a"
+    },
+    "crystal-macros": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/crystal/skills/crystal-macros/SKILL.md",
+      "computedHash": "1652029155b195d901f070aca4376b43be906fb6aa721ad101a94b425386ef24"
+    },
+    "csharp-async-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/csharp/skills/csharp-async-patterns/SKILL.md",
+      "computedHash": "20f0ea2a8d8d6b136e102946b40d67a1839001be4fb834c785e1ea861e1c5b1e"
+    },
+    "csharp-linq": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/csharp/skills/csharp-linq/SKILL.md",
+      "computedHash": "b187ffbfb7f6b7bee27e2d3d1934f90a11a285b5eb3bbc8a81ca2cfa9b80d2c0"
+    },
+    "csharp-nullable-types": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/csharp/skills/csharp-nullable-types/SKILL.md",
+      "computedHash": "61718f17b76bd62dc29bd01f64819ce4c712715cfb5953ddf9dd550a0a0eb5a3"
+    },
+    "cucumber-best-practices": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cucumber/skills/cucumber-best-practices/SKILL.md",
+      "computedHash": "0092afa98ac395f0f7809a5efe51a18ad4b186791fe76d7df9f08f269a59142d"
+    },
+    "cucumber-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cucumber/skills/cucumber-fundamentals/SKILL.md",
+      "computedHash": "3efd1a1cd3de5999bb9d4c8f47b93008fb0ab9aef8afa63dde51e82b8e70a58e"
+    },
+    "cucumber-step-definitions": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cucumber/skills/cucumber-step-definitions/SKILL.md",
+      "computedHash": "6a9c4defb643ca4d405d3706bc6e4dc41d34ee2d12fad094b705c4c8f06e3c44"
+    },
+    "cypress-advanced": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cypress/skills/cypress-advanced/SKILL.md",
+      "computedHash": "e16925370ce98671a27199159ee5924def1ce92efd63ccceb6fc5654631c4278"
+    },
+    "cypress-ci-cd": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cypress/skills/cypress-ci-cd/SKILL.md",
+      "computedHash": "b1d2a95dc49ab4015c8c39f92c7f2a78546b87f9b90216ef85a1665b9322424b"
+    },
+    "cypress-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/cypress/skills/cypress-fundamentals/SKILL.md",
+      "computedHash": "e848d961dfdf085e22711b7004299757138b409d1b5852129725108145ce4fa2"
+    },
+    "debug": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/debug/SKILL.md",
+      "computedHash": "de10cc3dcdf9e58b49745359eec4aa7692fbdc55d932db89cabcb9d38fa89f72"
+    },
+    "develop": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/develop/SKILL.md",
+      "computedHash": "2b9f6592d5d7719a48990b3f90f98896f1f8aa639ad5d3de4ea9394a08ce4390"
+    },
+    "dialyzer-analysis": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/dialyzer/skills/dialyzer-analysis/SKILL.md",
+      "computedHash": "d587ae3b7fc0f647a62fa496be816bce27d62d46afda36080b5f9d1593970fa1"
+    },
+    "dialyzer-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/dialyzer/skills/dialyzer-configuration/SKILL.md",
+      "computedHash": "6d19eed2f920d427213b8636335d5e3051b07cf3541e36c230ae5ac0f7a20ed1"
+    },
+    "dialyzer-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/dialyzer/skills/dialyzer-integration/SKILL.md",
+      "computedHash": "b2bf1698c6bc038ae83ffeb185c8f0cb7083044c2b79dce1b83102e9400f7137"
+    },
+    "django-cbv-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/django/skills/django-cbv-patterns/SKILL.md",
+      "computedHash": "94603a246bd1c6681100683a1453aad6cdeb1bd748b6be2a82142ff103065a1b"
+    },
+    "django-orm-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/django/skills/django-orm-patterns/SKILL.md",
+      "computedHash": "5de3d56eee47d6e26faebc5a2a853405f6b10b3148c3fb509dbb76214754426b"
+    },
+    "django-rest-framework": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/django/skills/django-rest-framework/SKILL.md",
+      "computedHash": "b09f66720b9f39948a1cc09b0a81b6f64e792bf1b9707eb4dd048db3f2b8c707"
+    },
+    "docker-compose-basics": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/docker-compose/skills/docker-compose-basics/SKILL.md",
+      "computedHash": "19043be4c8ac221a86e9ce69072e3d55c7708bb95c4ab4d2cc4d772c822d7543"
+    },
+    "docker-compose-networking": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/docker-compose/skills/docker-compose-networking/SKILL.md",
+      "computedHash": "0297a8c03bf92f6dacb5bd6805d6e05d9c483fe5992eade118416e84ef47de0c"
+    },
+    "docker-compose-production": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/docker-compose/skills/docker-compose-production/SKILL.md",
+      "computedHash": "a112f12fc5f96cfe23c0cc9c03723ece00fe97460875b5734351251c58eea26b"
+    },
+    "document": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/document/SKILL.md",
+      "computedHash": "4aeec3f98b83f9d69a616f7b1658f9504f72f6b8c1fb1f6d7ae89c978032ead2"
+    },
+    "documentation-linking": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/notetaker/skills/documentation-linking/SKILL.md",
+      "computedHash": "2b1cf6f13b43f819445a6e130246e2e8ee1f2d2073019cb978b7de8a7f72fe60"
+    },
+    "ecto-changesets": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/ecto/skills/ecto-changesets/SKILL.md",
+      "computedHash": "8adf988389d5af88ce52a1430943f6bb151c37132069029a2b07643a3675662d"
+    },
+    "ecto-query-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/ecto/skills/ecto-query-patterns/SKILL.md",
+      "computedHash": "8134b7717bca1414c5e2cdc97ddbf309c86904182fa6aff311f97fa7a2f0cb94"
+    },
+    "ecto-schema-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/ecto/skills/ecto-schema-patterns/SKILL.md",
+      "computedHash": "11328254234392b40214c745a709484f016f726054ebcdc72a4162af74c7d028"
+    },
+    "ecto-schemas": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/ecto/skills/ecto-schemas/SKILL.md",
+      "computedHash": "266b54de54597a2904a32431df6e51556fd2359d0a2e02f3e387cb18ed3fd3cf"
+    },
+    "effect-concurrency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/effect/skills/effect-concurrency/SKILL.md",
+      "computedHash": "0bbe5bd89bae5e2e5dc5e5c76029fba3e1578725f06ccd5581367a9e3ad83cf4"
+    },
+    "effect-core-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/effect/skills/effect-core-patterns/SKILL.md",
+      "computedHash": "bc579c46fa6476fca3c5e11ba6bc8d08353b7a0845b7072b5557a56a83983fdd"
+    },
+    "effect-dependency-injection": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/effect/skills/effect-dependency-injection/SKILL.md",
+      "computedHash": "4e95bc374c725ace90f75a3f5ad940d3ad06d8a9710acef3ab5d116ca28ce727"
+    },
+    "effect-error-handling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/effect/skills/effect-error-handling/SKILL.md",
+      "computedHash": "3de2091d6c5dc795a8219c0527b73bdfd5c7428ae2247e98cbde4d42aa34651a"
+    },
+    "effect-resource-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/effect/skills/effect-resource-management/SKILL.md",
+      "computedHash": "820cd02e95bada658ea03aac2085b84dd13317d7c2d391de4df06598fd74da55"
+    },
+    "effect-schema": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/effect/skills/effect-schema/SKILL.md",
+      "computedHash": "8c2a6d41b0bfdcbad2508f0898bb9b4c580cb946fc2ee53084abb80631737081"
+    },
+    "effect-testing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/effect/skills/effect-testing/SKILL.md",
+      "computedHash": "089792084c637e304e936e11ffbab7d7fe13194547e375e913904c905ff4d21d"
+    },
+    "elixir-ecto-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/elixir/skills/elixir-ecto-patterns/SKILL.md",
+      "computedHash": "ddbe85548abe6a4e4ec53a93949da321459fa37107ab2e04764bec8e03916336"
+    },
+    "elixir-otp-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/elixir/skills/elixir-otp-patterns/SKILL.md",
+      "computedHash": "f7b3b1eff5cbb8d1d6998a67328840c7f1e080a65f695f17b411a9a6f3e207c3"
+    },
+    "elixir-pattern-matching": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/elixir/skills/elixir-pattern-matching/SKILL.md",
+      "computedHash": "0842b33f487691a333f17ffa199b5944f765552fe780dcbc879c69e534d0ddd9"
+    },
+    "eslint-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/eslint/skills/eslint-configuration/SKILL.md",
+      "computedHash": "7b7e6ef32afca1e026af02777614248296831a3f25eff326f026e9a8c792c623"
+    },
+    "eslint-custom": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/eslint/skills/eslint-custom/SKILL.md",
+      "computedHash": "64c79bc4caaf27d99a597e5b6980e047322a199234e930b3312fbdc5c1e1fbf4"
+    },
+    "eslint-rules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/eslint/skills/eslint-rules/SKILL.md",
+      "computedHash": "f142491d09ef349db034355f6f5c251b11965eb4eee7511240c93fb5f8309a52"
+    },
+    "explain": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/explain/SKILL.md",
+      "computedHash": "1956fdf8786c86ad5ee7a774a5ee107e80aadf0186c71634f31c9bcdd70fdf15"
+    },
+    "explicit-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/explicit-configuration/SKILL.md",
+      "computedHash": "1b4223eb1ac40414f47f820242ee0dcaa0698ba5d4ec7b236a0f056c028d5799"
+    },
+    "expo-build": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/expo/skills/expo-build/SKILL.md",
+      "computedHash": "2eb12fca99056efbb1b3450989c37af4311929d5ae0a645de24699c5f90a55c7"
+    },
+    "expo-config": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/expo/skills/expo-config/SKILL.md",
+      "computedHash": "a54cf173accbd6c0e61c1c528ebc2157b56009d8462fc5d6ed7c276277cc12f2"
+    },
+    "expo-modules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/expo/skills/expo-modules/SKILL.md",
+      "computedHash": "1e83e64377e5ede7d429f3c4e29768a5d87edc033207dd195f7b5cca784a1baf"
+    },
+    "expo-router": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/expo/skills/expo-router/SKILL.md",
+      "computedHash": "946e34a09eff099795b5c8876215d680cebcfc70d04742e509c3f22e4fc8890e"
+    },
+    "expo-updates": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/expo/skills/expo-updates/SKILL.md",
+      "computedHash": "cdb978d6bdf4215573543dda01d3f054ee0392f882341891711d901a9d0afdab"
+    },
+    "fastapi-async-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/fastapi/skills/fastapi-async-patterns/SKILL.md",
+      "computedHash": "a86897eb142cd47fafa601d3c61ce01e015962c47112e925b2bfcd9405cec7bd"
+    },
+    "fastapi-dependency-injection": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/fastapi/skills/fastapi-dependency-injection/SKILL.md",
+      "computedHash": "56a1b5f4eb680448b9b8f2d99e6eb0024b995c41166dbdc8eef3242fd526e611"
+    },
+    "fastapi-validation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/fastapi/skills/fastapi-validation/SKILL.md",
+      "computedHash": "52f7433973265e416d8dd40c765940509e6ba41f59c725f90f21d173d8c45169"
+    },
+    "figma-analyze-frame": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/figma/skills/figma-analyze-frame/SKILL.md",
+      "computedHash": "29145dc284ff65f8bc933650b587fc4372d003dd08d9ff4cdaeb9f1468740702"
+    },
+    "figma-extract-tokens": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/figma/skills/figma-extract-tokens/SKILL.md",
+      "computedHash": "d7853da14c55aee4a8f629cab6f6b46b4b749ea843d97dea5b37406b5e978cbf"
+    },
+    "figma-generate-component": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/figma/skills/figma-generate-component/SKILL.md",
+      "computedHash": "1def8392a5ceb122e67d2c7bbbfc746f8c1ebd78845a27e2063c30316a464581"
+    },
+    "figma-sync-design-system": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/figma/skills/figma-sync-design-system/SKILL.md",
+      "computedHash": "db5d21f9ca07942d8d9c8ca4bfcfd475ceb5606dfeacbee3f18cc5fffdeb3929"
+    },
+    "fix": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/fix/SKILL.md",
+      "computedHash": "70b8056632d9940835fc65f508f9e8da2eed566e8d1456a3e5c98c2375d94a94"
+    },
+    "fnox-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/fnox/skills/configuration/SKILL.md",
+      "computedHash": "cab75df1f3d707f39fb0321ca04735de748b311c249af1b8da11185d11307f5f"
+    },
+    "fnox-providers": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/fnox/skills/providers/SKILL.md",
+      "computedHash": "a91a1e7767ecd9a743cdd1ab22ad9901b43a65776e5c45237089f14a14617167"
+    },
+    "fnox-security-best-practices": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/fnox/skills/security-best-practices/SKILL.md",
+      "computedHash": "14998cc504d04121f72402ab70d8d14e1032acb7c1dec8411779a8336129853a"
+    },
+    "generate-blueprints": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/blueprints/skills/generate-blueprints/SKILL.md",
+      "computedHash": "584fb33f2b89deeb4fd1f179ef879547a2abc014bca62ee1a358979ad144d23d"
+    },
+    "git-storytelling-branch-strategy": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/git-storytelling/skills/git-branch-strategy/SKILL.md",
+      "computedHash": "49819ae000231e8deee71eb0e921f0b00753207a8e64f43a0f4d90c6a4d04147"
+    },
+    "git-storytelling-commit-messages": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/git-storytelling/skills/git-commit-messages/SKILL.md",
+      "computedHash": "376f7bb6fb5dcf78a3c3eef6dd0c17cc8acef3492b064895905f8ba351f1abf7"
+    },
+    "git-storytelling-commit-strategy": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/git-storytelling/skills/commit-strategy/SKILL.md",
+      "computedHash": "6672e47f28cf14ee47030007a46513d3ab2a113c5e5cb2772fd96eb70837b242"
+    },
+    "git-worktrees-worktree-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/git-worktrees/skills/worktree-management/SKILL.md",
+      "computedHash": "a8ab9db4e5564bc6e48cea836f87d6a62227b6841d54cbb27482876487feca47"
+    },
+    "gitlab-ci-artifacts-caching": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/gitlab-ci/skills/artifacts-caching/SKILL.md",
+      "computedHash": "d877a8c0b6a581dde2bd23eb3ea497d0ab6efef14bc44bdde60ae87ebd56fedd"
+    },
+    "gitlab-ci-best-practices": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/gitlab-ci/skills/cicd-best-practices/SKILL.md",
+      "computedHash": "f54df7419d8c3eb21a7a53de5599f52c1bb6b9b7367851b57f7054152c56f79a"
+    },
+    "gitlab-ci-job-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/gitlab-ci/skills/job-configuration/SKILL.md",
+      "computedHash": "8db9c42a0fdd65aee95aa86dbe859f7adfc6da5c7ccf443ea1f4c3d44f261e13"
+    },
+    "gitlab-ci-pipeline-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/gitlab-ci/skills/pipeline-configuration/SKILL.md",
+      "computedHash": "c941ef21fca3d80f69ac43ddcf72709c951d2a0859dfb92eb66b051629d626d8"
+    },
+    "gitlab-ci-variables-secrets": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/gitlab-ci/skills/variables-secrets/SKILL.md",
+      "computedHash": "682bfcca67721f552dbcd4b3b754a6da5b02cb4e75aa33a3b52445542903ada3"
+    },
+    "gluestack-accessibility": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/gluestack/skills/gluestack-accessibility/SKILL.md",
+      "computedHash": "66145a83c963d79f80010722d119f3fc1e5af1261d7a2176da2ce656599e6d7a"
+    },
+    "gluestack-components": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/gluestack/skills/gluestack-components/SKILL.md",
+      "computedHash": "77469308282975454828d89f9487312fa13cceb61713177aed878e0c25384ab4"
+    },
+    "gluestack-mcp-tools": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/gluestack/skills/gluestack-mcp-tools/SKILL.md",
+      "computedHash": "87c892d8db67a5a8cb26379dbf46c24b11363bdc011bd30018260c75df655001"
+    },
+    "gluestack-theming": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/gluestack/skills/gluestack-theming/SKILL.md",
+      "computedHash": "148e1a23330d0008e7235530781ec6d42c8a1f8ec5e70be99296164da5a1a8c8"
+    },
+    "go-concurrency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/go/skills/go-concurrency/SKILL.md",
+      "computedHash": "656fa92deca0287f46a844fe7c237d9931b40333b17badfb2a18c9e32a8f1c5a"
+    },
+    "go-error-handling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/go/skills/go-error-handling/SKILL.md",
+      "computedHash": "264627be27c94e91bd5787928bbe0fb5df1a43e656d35999f99ad44db5a0eb8a"
+    },
+    "go-interfaces": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/go/skills/go-interfaces/SKILL.md",
+      "computedHash": "5a009db5eb9f28ab0799fe12cd750ff1d5ca85ec078119ffbc57c13f4614b5c4"
+    },
+    "graphql-inspector-audit": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/graphql-inspector/skills/graphql-inspector-audit/SKILL.md",
+      "computedHash": "83d07fc49dacf33ea82fa5d96ec1496c4cc884880f60a3e3529b0f0de74ed07e"
+    },
+    "graphql-inspector-ci": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/graphql-inspector/skills/graphql-inspector-ci/SKILL.md",
+      "computedHash": "9e3a1c69fa0df29525d9819b1b4e1d337ba496b5276a9a23bf6a43eb7b6e7df7"
+    },
+    "graphql-inspector-diff": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/graphql-inspector/skills/graphql-inspector-diff/SKILL.md",
+      "computedHash": "7173a25fefa0b735aea38133469fb7cc219be786dd951f74a18e14fedaf047c3"
+    },
+    "graphql-inspector-validate": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/graphql-inspector/skills/graphql-inspector-validate/SKILL.md",
+      "computedHash": "f836439904423294d30a3306233f0b6d8282b3dabcc85947ecd048797262552c"
+    },
+    "graphql-performance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/graphql/skills/graphql-performance/SKILL.md",
+      "computedHash": "9ce8d9c4122a7ca379b993cbe8ec4e5798cf32cfb0d639284c4d42ad4b561133"
+    },
+    "graphql-resolvers": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/graphql/skills/graphql-resolvers/SKILL.md",
+      "computedHash": "bf458d7ade410f44f674b4d714ec8a99cbe2ab97c3a3d47760ec9a1570742fe6"
+    },
+    "graphql-schema-design": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/graphql/skills/graphql-schema-design/SKILL.md",
+      "computedHash": "e168238970b1b74718125ac637d00e07f37b4214ea30999926a5641ef652164a"
+    },
+    "helm-charts": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/helm/skills/helm-charts/SKILL.md",
+      "computedHash": "3ab204bc862fa3cf26677bc00d4284e62afcaad447cfc7a11aa5b83fd3fe0301"
+    },
+    "helm-templates": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/helm/skills/helm-templates/SKILL.md",
+      "computedHash": "12c436ace474c9bcec2671f7bd34b7eeae039397193d536edf3cbde2c37f2382"
+    },
+    "helm-values": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/helm/skills/helm-values/SKILL.md",
+      "computedHash": "8d37473439d2f8b1972366fbe6ee7355ffd82ed6532451547b591228dcf5da9e"
+    },
+    "incident-response": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/sentry/skills/incident-response/SKILL.md",
+      "computedHash": "12e0d127eebe3a6e9c97255e07d73fa49571d8f42bf47e4ec329e435bdace7f7"
+    },
+    "ink-component-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/ink/skills/ink-component-patterns/SKILL.md",
+      "computedHash": "77b88ce801b68bf207203927758005158bb9b204bd2280f9ce02800d3f0753c4"
+    },
+    "ink-hooks-state": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/ink/skills/ink-hooks-state/SKILL.md",
+      "computedHash": "53aaf038a3452947d7c8f05abd0604116f7e49fcfdad9ab02acd25c82f7e6269"
+    },
+    "ink-layout-styling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/ink/skills/ink-layout-styling/SKILL.md",
+      "computedHash": "f33bdc739323a450579453ca8ff33c8bd95dafad2d3498ba108d9490e3a386d0"
+    },
+    "investigate-errors": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/sentry/skills/investigate-errors/SKILL.md",
+      "computedHash": "426cde2291d74e6c805b68273e9f02b1c7300714abb2c618cd7629274ecc461a"
+    },
+    "ios-swift-concurrency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/ios/skills/swift-concurrency/SKILL.md",
+      "computedHash": "3ea62e191d1bdd7348abb87a8d06085aa30d2dc78ca3eb8cc410c4994f89eb6e"
+    },
+    "ios-swiftui-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/ios/skills/swiftui-patterns/SKILL.md",
+      "computedHash": "ecda1be1935d4ee3c8eee854172017c3e9c57b228ab87d4b1aa1b05529718762"
+    },
+    "ios-uikit-architecture": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/ios/skills/uikit-architecture/SKILL.md",
+      "computedHash": "a003ff284b37de8d6c1de4b42c5536a3b932a587d2fa1f9a0bf80b228c5de9e9"
+    },
+    "issue": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/linear/skills/issue/SKILL.md",
+      "computedHash": "4e04b78801bb3f94f140b0f470159906347dd7b75ce12521610de30aca59d471"
+    },
+    "java-concurrency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/java/skills/java-concurrency/SKILL.md",
+      "computedHash": "5db9d18a93fbdfe9fd85944f05b2c10f932abcc5a81c2492af5418110b5cca66"
+    },
+    "java-generics": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/java/skills/java-generics/SKILL.md",
+      "computedHash": "65c71cde344309105516e8b36d509f884480e87fe9f314ce36887d5f2494c9f7"
+    },
+    "java-streams-api": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/java/skills/java-streams-api/SKILL.md",
+      "computedHash": "15246169792f687c0c5c589d15fc8f0545e6753ca8f4aa466dc6aecf7d903d78"
+    },
+    "jest-advanced": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/jest/skills/jest-advanced/SKILL.md",
+      "computedHash": "d1637d615873d34db269103fe5ff1231d2b9a03a607584965748ff3b3609d11d"
+    },
+    "jest-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/jest/skills/jest-configuration/SKILL.md",
+      "computedHash": "7dbf00736f31717d07df087ae84fca3772e59405ce3b153fbcb97439fad6cd7e"
+    },
+    "jest-testing-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/jest/skills/jest-testing-patterns/SKILL.md",
+      "computedHash": "e4c1fd4f69fee98b0b126f0175ce186571eb0960133a2b702855c1e43cf907de"
+    },
+    "junit-extensions": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/junit/skills/junit-extensions/SKILL.md",
+      "computedHash": "4fda359c891c748ffe4c975fa17d30b618d51cf218435c4d2ff843114ed67db5"
+    },
+    "junit-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/junit/skills/junit-fundamentals/SKILL.md",
+      "computedHash": "87069f3b471c7b6b2cef1258029dd3971d71a2768ecbe3a993142c5f15add058"
+    },
+    "junit-parameterized": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/junit/skills/junit-parameterized/SKILL.md",
+      "computedHash": "7027d5be38c7ff75c7c9ef51aab8e84796ddfcd4db627c6ed5b1c0fcfc353773"
+    },
+    "kubernetes-manifests": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/kubernetes/skills/kubernetes-manifests/SKILL.md",
+      "computedHash": "e6c87b0c3c8d85280a7c05741f5e5f877d6b198ca82cc9f5845bb0269e623224"
+    },
+    "kubernetes-resources": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/kubernetes/skills/kubernetes-resources/SKILL.md",
+      "computedHash": "783e9f7817517f7ac54685f31ff90c70e51b42a3c53875c423b35da7aba86a13"
+    },
+    "kubernetes-security": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/kubernetes/skills/kubernetes-security/SKILL.md",
+      "computedHash": "5f0d2c2c34cb5f4b22805cf31c9e3896cf1c2cc5785839bd39ed6052b7488cc7"
+    },
+    "kustomize-basics": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/kustomize/skills/kustomize-basics/SKILL.md",
+      "computedHash": "19064e447f7926344874d140073f55249ede34dc83cb18c1291f179652414586"
+    },
+    "kustomize-generators": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/kustomize/skills/kustomize-generators/SKILL.md",
+      "computedHash": "35d749b5dc899c1ef2be53fefb8d1628fe21a6d87bdc1d1839b00cbd5d41b42b"
+    },
+    "kustomize-overlays": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/kustomize/skills/kustomize-overlays/SKILL.md",
+      "computedHash": "291eafe54308c0e0e769dedca14b3e29e1e058ac37c03f1c8a8720fbef85da4c"
+    },
+    "ledger-tasks-yylo": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/kanban/skills/ledger-tasks-yylo/SKILL.md",
+      "computedHash": "16cbb06daebe04788cb9609711898e25b71cd5a8f6bc5a64c4f72599c867c1f8"
+    },
+    "legacy-code-safety": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/legacy-code-safety/SKILL.md",
+      "computedHash": "9e27279edffaaaaaff0b235d7550b705c8a6ce1ca601410d9ff08aa00c0908c4"
+    },
+    "load-mr-context": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/gitlab/skills/load-mr-context/SKILL.md",
+      "computedHash": "36c38dc7461537d9e80a84f59c092b264caaa26922dfcb42ebddd357c88975b2"
+    },
+    "load-pr-context": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/github/skills/load-pr-context/SKILL.md",
+      "computedHash": "68472d076ee3c8332bfeed3e40fbad6e946f70bd599bbbdf524c94594d6e5800"
+    },
+    "markdown-documentation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/markdown/skills/markdown-documentation/SKILL.md",
+      "computedHash": "1245ce6fb42f8c9d244f64c3e9813d50a67314a0161c30b6c7c46dc857464657"
+    },
+    "markdown-syntax-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/markdown/skills/markdown-syntax-fundamentals/SKILL.md",
+      "computedHash": "bd3e7542b1ffce4e26963c8d83b20a58238ad89d047c9a1fd593af78301521a1"
+    },
+    "markdown-tables": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/markdown/skills/markdown-tables/SKILL.md",
+      "computedHash": "3bd84974cc4715292b42b38d7db336b79680e5f4ae860dd7f2868b6b6195792e"
+    },
+    "markdownlint-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/markdown/skills/markdownlint-configuration/SKILL.md",
+      "computedHash": "869cad2dd970b88fdaecb3e6d04638f615bd9a6d27fb0dc5b7ad223c2c9d6bcf"
+    },
+    "markdownlint-custom-rules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/markdown/skills/markdownlint-custom-rules/SKILL.md",
+      "computedHash": "f7170c25fb434137b52acbd6a74c9c324124deba0db8940f235e5105752b7f79"
+    },
+    "markdownlint-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/markdown/skills/markdownlint-integration/SKILL.md",
+      "computedHash": "aa3497e9d513e4e83e0440401f76d791ac40f618b7adc49e4413bf9f0e563f41"
+    },
+    "maven-build-lifecycle": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/maven/skills/maven-build-lifecycle/SKILL.md",
+      "computedHash": "e03e27e32fccb86dbb933453be2e3bfce43737cd82f035fe5909b9d18b712c89"
+    },
+    "maven-dependency-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/maven/skills/maven-dependency-management/SKILL.md",
+      "computedHash": "55e0fa3b7ec19dd145bf1c5e7a19bf55f8e69282d820a73621cd3585143cf887"
+    },
+    "maven-plugin-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/maven/skills/maven-plugin-configuration/SKILL.md",
+      "computedHash": "6a1e09dec979c5e3c1ce2484b4155ea6231baf88c29f03750e4aacefe90b40cd"
+    },
+    "mise-environment-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/mise/skills/environment-management/SKILL.md",
+      "computedHash": "7dc7adee8e9d6a27cba57267b466b01a3caba92351d91fc74a66c7a4ab6ef856"
+    },
+    "mise-task-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/mise/skills/task-configuration/SKILL.md",
+      "computedHash": "804b5ef877ec80cab60c910d12456c0cffaea7a2e0a00932ae1a54d31a89d246"
+    },
+    "mise-tool-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/mise/skills/tool-management/SKILL.md",
+      "computedHash": "607fa87330873b2df83f595506e8be1820b55eae754c020f383d12e53dff3c23"
+    },
+    "mocha-assertions": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/mocha/skills/mocha-assertions/SKILL.md",
+      "computedHash": "3c9ff91bf88cdbe0ccd98c0b927ea1c6aaf8a64da341950f035c10e89264f990"
+    },
+    "mocha-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/mocha/skills/mocha-configuration/SKILL.md",
+      "computedHash": "5ad8aa0defaf4b3474fc044718bf73e42beaa8c49626ea9bf8485b0d4fc08aae"
+    },
+    "mocha-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/mocha/skills/mocha-fundamentals/SKILL.md",
+      "computedHash": "14ec22ce56f1ba26bde7df5767956cf5f11f072aa29b1117bb72f603c71ff9ea"
+    },
+    "monitor-pipeline": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/gitlab/skills/monitor-pipeline/SKILL.md",
+      "computedHash": "528ed45e4240922118cfe80f66b5d8f7cb4a5920773171c2d2f4edbc6bd903eb"
+    },
+    "monorepo-architecture": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/monorepo/skills/monorepo-architecture/SKILL.md",
+      "computedHash": "474d58575d04084d7b567f35ccc41e058a34db40c98c140533f29bacf6e971fb"
+    },
+    "monorepo-tooling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/monorepo/skills/monorepo-tooling/SKILL.md",
+      "computedHash": "e7f00d99eb44b1ab3654905aa075fa704366ede34e942aeab6c47ee38bdab8b2"
+    },
+    "monorepo-workflows": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/monorepo/skills/monorepo-workflows/SKILL.md",
+      "computedHash": "6f5cf3b0c07d33175858a8bc94f3fd2ca8c8d40f5c562168af6e8a8b5f6bee8f"
+    },
+    "my-issues": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/linear/skills/my-issues/SKILL.md",
+      "computedHash": "20772b36776b45fde8b888e4d8ac2a4e6e5ea3ddc13acafbe2387d1f9400355f"
+    },
+    "my-tasks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/my-tasks/SKILL.md",
+      "computedHash": "45241ef5af408fa405d637ee7fd32e64111290f0b312142e840c464123ebf7bb"
+    },
+    "my-tickets": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/jira/skills/my-tickets/SKILL.md",
+      "computedHash": "492a41d324739095d298997d729d010529402ff1d4089301e5678ed216bb8fd3"
+    },
+    "nestjs-dependency-injection": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/nestjs/skills/nestjs-dependency-injection/SKILL.md",
+      "computedHash": "38c96d59ac07fa20dd1ada23726217f5d30c90bd124d7831ee6ba5d8dcec854c"
+    },
+    "nestjs-guards-interceptors": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/nestjs/skills/nestjs-guards-interceptors/SKILL.md",
+      "computedHash": "72b82ff245e78f4c907fcaca87fa80f979a7d2dcb7f91fb7aad1183691b6779d"
+    },
+    "nestjs-testing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/nestjs/skills/nestjs-testing/SKILL.md",
+      "computedHash": "8300f69968a79f6287cdc6b19b8c3cee171b9da1b082866f26c3281a38d940ae"
+    },
+    "nextjs-app-router": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/nextjs/skills/nextjs-app-router/SKILL.md",
+      "computedHash": "c8363d0352bb7c35b10ec5520789000473fc4a83dd3100ff3e9aa4cd1164d1b3"
+    },
+    "nextjs-data-fetching": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/nextjs/skills/nextjs-data-fetching/SKILL.md",
+      "computedHash": "3c6c6274a98e6ead7ca4ddb672b648d20aa474171e1009f239a1933d571fdd1c"
+    },
+    "nextjs-server-components": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/nextjs/skills/nextjs-server-components/SKILL.md",
+      "computedHash": "8997779d0c0c30060a9404c7a055093da5eecb6ba1b84207b5114d681a14273a"
+    },
+    "notetaker-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/notetaker/skills/note-taking-fundamentals/SKILL.md",
+      "computedHash": "adfa7916b6d39e2c8046e135468d1e7f3707d072c42e9ea9137417a7bd890c6f"
+    },
+    "oop-encapsulation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/oop/skills/oop-encapsulation/SKILL.md",
+      "computedHash": "2a9ac56e048f11031126b267b59cfcaab8881c9bb79b52bd98e043154f965653"
+    },
+    "oop-inheritance-composition": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/oop/skills/oop-inheritance-composition/SKILL.md",
+      "computedHash": "c5775ca673ef6106df64e4a9f5e70ef64f50a76cd109d15f3bddc641cc5ca3fa"
+    },
+    "oop-polymorphism": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/oop/skills/oop-polymorphism/SKILL.md",
+      "computedHash": "0ae86802240330e80654d28b0f9ce688a80f96c26e30aee93ba1bbd5b10f634a"
+    },
+    "optimize": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/optimize/SKILL.md",
+      "computedHash": "dc3cdbaf9772fdc382cbcfd17fb982d81684645248a9e5dfc1fcd8af6f2e664f"
+    },
+    "orthogonality-principle": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/orthogonality-principle/SKILL.md",
+      "computedHash": "f762cb64dec1a4f4933455e642448f80cd7ffa95eac9d67bb2dbbed6df988f08"
+    },
+    "phoenix-controllers": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/phoenix/skills/phoenix-controllers/SKILL.md",
+      "computedHash": "101ab8ec1dcbac01ca3139e2744f60c2d2a497e782a2f978ecba477484764943"
+    },
+    "phoenix-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/phoenix/skills/phoenix-patterns/SKILL.md",
+      "computedHash": "7d6fc3e662e52e00d74e19c8ee1eaf41b4f8cf216c4567ac24ea3841809a2cd0"
+    },
+    "phoenix-routing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/phoenix/skills/phoenix-routing/SKILL.md",
+      "computedHash": "3e69f0fb879fd42202d4dffafbd613f499b39871adda23436bd2649d1c158ebb"
+    },
+    "phoenix-views-templates": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/phoenix/skills/phoenix-views-templates/SKILL.md",
+      "computedHash": "a54f66b928bcbd963879de32c942bf5be43c79e18593b95153bf6a9a040066b4"
+    },
+    "plan": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/plan/SKILL.md",
+      "computedHash": "3d199944ac5d9fa8ea4b5a652352e6a3f8c93ba4a46541acc6f40af8cb87d83d"
+    },
+    "playwright-bdd-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/playwright-bdd/skills/playwright-bdd-configuration/SKILL.md",
+      "computedHash": "410237564da2090e913c4bb112b3b98537ca949b177406be6fb18cb258262a53"
+    },
+    "playwright-bdd-gherkin-syntax": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/playwright-bdd/skills/playwright-bdd-gherkin-syntax/SKILL.md",
+      "computedHash": "35660a72a127d2a869463c017508794c65e6ee24fa3c8d1698a4d90bc0ea9476"
+    },
+    "playwright-bdd-step-definitions": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/playwright-bdd/skills/playwright-bdd-step-definitions/SKILL.md",
+      "computedHash": "a07e0d948d4934960386efb0fc1918fc33714a4b86778bb047632feca0c97403"
+    },
+    "playwright-fixtures-and-hooks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/playwright/skills/playwright-fixtures-and-hooks/SKILL.md",
+      "computedHash": "55861c2028b89aea77a0f45492d5899b949aa575a9365e41ad37345d7073c247"
+    },
+    "playwright-page-object-model": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/playwright/skills/playwright-page-object-model/SKILL.md",
+      "computedHash": "9b63ec581f8c863af347de2b478bf026abdae219978b68cea2f5fa832f1baace"
+    },
+    "playwright-test-architecture": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/playwright/skills/playwright-test-architecture/SKILL.md",
+      "computedHash": "fd43b252b94283e79768154d3b983c65ffef7864c31066929f78ebf0d0b5af8a"
+    },
+    "prettier-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/prettier/skills/prettier-configuration/SKILL.md",
+      "computedHash": "f35ad77eb1dde4394ea636988da14e491f9850f8ba6172ae6fa34d738a2e1b62"
+    },
+    "prettier-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/prettier/skills/prettier-integration/SKILL.md",
+      "computedHash": "547c06d42a1c3c95d8a741dabd5f1488a536789652bf46180ce2cf6c5ed10765"
+    },
+    "prettier-plugins": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/prettier/skills/prettier-plugins/SKILL.md",
+      "computedHash": "7033ac0584a35de7b401a57463f316418bd14dd2065d0a94b30ef844f85d0643"
+    },
+    "professional-honesty": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/professional-honesty/SKILL.md",
+      "computedHash": "b1c3542abc9a8db7761b87f6e23c1792cc4d0dc5f056e8aa7e58521d513636f0"
+    },
+    "project-memory": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/project-memory/SKILL.md",
+      "computedHash": "792133d97a45c6be8b9a719b9cc367deea9969eab279a3e0f0f0f2b2c36bfc54"
+    },
+    "proof-of-work": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/proof-of-work/SKILL.md",
+      "computedHash": "3d6fc597ff08b47fa8d622b2dfd029d932d48f541401bf2193e4c1a4cd44570b"
+    },
+    "pulumi-basics": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/pulumi/skills/pulumi-basics/SKILL.md",
+      "computedHash": "b837885609beb46172e834c297a2b57f147a91b5b2dda567ac9e7be99bb4c0ec"
+    },
+    "pulumi-components": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/pulumi/skills/pulumi-components/SKILL.md",
+      "computedHash": "f1dbb58fed6e59dc38d2410dd113d299351469afafcf55e9fd57175cb2a6f6bb"
+    },
+    "pulumi-stacks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/pulumi/skills/pulumi-stacks/SKILL.md",
+      "computedHash": "d448ce7e273fc8a2884981a2c0faa616e966276a4d59aa3fe45a5c54ca45daba"
+    },
+    "pylint-checkers": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/pylint/skills/pylint-checkers/SKILL.md",
+      "computedHash": "2591e4205a0b1d613c8ea435fa07d871d8eea59b355668a139d66709fc0c9831"
+    },
+    "pylint-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/pylint/skills/pylint-configuration/SKILL.md",
+      "computedHash": "35091abbcc88276b9a273f2bdbf6ca5a5e5b8851261f42d4c2a42ebfb1ee6343"
+    },
+    "pylint-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/pylint/skills/pylint-integration/SKILL.md",
+      "computedHash": "130883da6d1851cd850f0e280710ccdf561a11159e83c6b54ec63cd9510ec689"
+    },
+    "pytest-advanced": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/pytest/skills/pytest-advanced/SKILL.md",
+      "computedHash": "ec1adc6b48be49267e23887969427edd1a34d53c89c0e79ac86088e4a3a41277"
+    },
+    "pytest-fixtures": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/pytest/skills/pytest-fixtures/SKILL.md",
+      "computedHash": "596376e3a681d399bf43636e67e9aa2398484ae3f059db92f721592630c83fb9"
+    },
+    "pytest-plugins": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/pytest/skills/pytest-plugins/SKILL.md",
+      "computedHash": "f84bdda97132f9c7b365bbb639fa14906105addb08c7e81ed0723564ff105058"
+    },
+    "python-async-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/python/skills/python-async-patterns/SKILL.md",
+      "computedHash": "f9568303c297b1774ad8b8414cbd173cebbc02e8a7b31c3ecc03720312e3ede7"
+    },
+    "python-data-classes": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/python/skills/python-data-classes/SKILL.md",
+      "computedHash": "0df9ee7dd81b04b8474f88738f005dfa2935442b0cadbf5a128c3ce3faa35ff2"
+    },
+    "python-type-system": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/python/skills/python-type-system/SKILL.md",
+      "computedHash": "f7e20dd10fdb15146c8cbc7980af447ba18e013a505d4974a786795a24a64bf1"
+    },
+    "query-events": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/sentry/skills/query-events/SKILL.md",
+      "computedHash": "fcaabd191f3b0b60e8f9c7a3ff851a06d3affaddf65ad214e4bba59a2b4f645b"
+    },
+    "rails-action-controller-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/rails/skills/rails-action-controller-patterns/SKILL.md",
+      "computedHash": "99616cb7b2d2f449689364d8e09831ba42c312711ce8c0bfa939dce4b538e993"
+    },
+    "rails-active-record-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/rails/skills/rails-active-record-patterns/SKILL.md",
+      "computedHash": "ec7678e840d79add00cefc1699fe1e7b411bf957fd1bf1acc1c86eb45e096851"
+    },
+    "rails-hotwire": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/rails/skills/rails-hotwire/SKILL.md",
+      "computedHash": "59ed39f023421e89d07da7fa46cfbda6753460cd0f86d0a254339b0fe357dbff"
+    },
+    "react-context-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react/skills/react-context-patterns/SKILL.md",
+      "computedHash": "3692a098e19fcb9ddbfd9901b6d4bb6c2b09465f9cfbe116ac289ab23d665a33"
+    },
+    "react-hooks-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react/skills/react-hooks-patterns/SKILL.md",
+      "computedHash": "079f63c42cc646d260caf730eec52485f5f62ac9689ebe76b7912e083de750df"
+    },
+    "react-native-components": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native/skills/react-native-components/SKILL.md",
+      "computedHash": "b7afd37e92e1c584ce0daf0f93119bfe2c061575f3a7141046aa99f5521233ff"
+    },
+    "react-native-native-modules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native/skills/react-native-native-modules/SKILL.md",
+      "computedHash": "d739e0bb5de861d2cdea2e06e76ea288aec46fb93923e07741cc603c7bd12751"
+    },
+    "react-native-navigation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native/skills/react-native-navigation/SKILL.md",
+      "computedHash": "e500ec3c0db08cff4c8d558793c3b70913171c3ac607fc24af79dc0cf57966bd"
+    },
+    "react-native-performance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native/skills/react-native-performance/SKILL.md",
+      "computedHash": "b8cae80e0fd2fa857c6f8a1ce966430036ec9b670fd49be80dab1adaf484e592"
+    },
+    "react-native-platform": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native/skills/react-native-platform/SKILL.md",
+      "computedHash": "e244f3eeafda297258ff24e25852f6c36407507989a76f271d6ed25c2773093e"
+    },
+    "react-native-styling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native/skills/react-native-styling/SKILL.md",
+      "computedHash": "f6c55a9aa8f4574f20a049dda01a87826546ec9bd099b0a0e21b8db2ba0616d2"
+    },
+    "react-native-web-core": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native-web/skills/react-native-web-core/SKILL.md",
+      "computedHash": "b105b5cda90341e8fff0a5fee347af6d46ae3dcc191aa2b48ccaa91632f1241c"
+    },
+    "react-native-web-navigation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native-web/skills/react-native-web-navigation/SKILL.md",
+      "computedHash": "1d0f20c2c74c77efa3fcf01996427a3810dcd81cb2e7539ff0c414d7cb030cba"
+    },
+    "react-native-web-performance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native-web/skills/react-native-web-performance/SKILL.md",
+      "computedHash": "0318408dd97101a0c957b41acaf00c9b2312407d73875a42bc017510f1b89dcd"
+    },
+    "react-native-web-styling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native-web/skills/react-native-web-styling/SKILL.md",
+      "computedHash": "ac6c41e73f1a54c3a34b79fcd46d398e02681aa551c40d6d6a50941a08bbf280"
+    },
+    "react-native-web-testing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react-native-web/skills/react-native-web-testing/SKILL.md",
+      "computedHash": "411e0a95ed24d7fcaf1a54a70d7d35ce349662689ffa2792aa535dccc1874422"
+    },
+    "react-performance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/react/skills/react-performance/SKILL.md",
+      "computedHash": "6b6edf48d77470721f085390ba35c421f1b461a942acc260ab55bd810e7aa05d"
+    },
+    "reactflow-custom-nodes": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/reactflow/skills/reactflow-custom-nodes/SKILL.md",
+      "computedHash": "f95ee476cf239c31eecc3b5dd52e77e203e14041686b5722d766ad4d2e2cc21c"
+    },
+    "reactflow-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/reactflow/skills/reactflow-fundamentals/SKILL.md",
+      "computedHash": "6f1d6030b7d79d4173e4d21795a5bb13e2fd7daea8a08a91f9fc45ad7dfd3bfc"
+    },
+    "refactor": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/refactor/SKILL.md",
+      "computedHash": "726b41699c70efedb9207a8c2f421691a2fb10073cc6f2f6226cc8597cb221d8"
+    },
+    "relay-fragments-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/relay/skills/relay-fragments-patterns/SKILL.md",
+      "computedHash": "e4946f2a395e2524abfeb180541308b06ef3856aaafef14f52334a8ca5b779f4"
+    },
+    "relay-mutations-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/relay/skills/relay-mutations-patterns/SKILL.md",
+      "computedHash": "27d9fb0d9990330fe22316e25d4247d3856e0dc461d18757094a882d1a55eb58"
+    },
+    "relay-pagination": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/relay/skills/relay-pagination/SKILL.md",
+      "computedHash": "4ba09c8009aebe3468c646651a2962282d653d030843fd1b87f2e62025ea7af8"
+    },
+    "resume-from-pr": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/github/skills/resume-from-pr/SKILL.md",
+      "computedHash": "89d78fff47788c14107f26501825e46ff410ad085fc5f40b75db36aba9f68a9f"
+    },
+    "review": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/review/SKILL.md",
+      "computedHash": "4ee08e33fef0b5f81445a1b4b63c781c8559ee72904e5f87acb94221796a2249"
+    },
+    "review-mr": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/gitlab/skills/review-mr/SKILL.md",
+      "computedHash": "a64801063cb6ead41de027f7d60d0e6aeaa77a7a8715b347d5301785c6ebea65"
+    },
+    "review-pr": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/github/skills/review-pr/SKILL.md",
+      "computedHash": "b11ae8a932d9c1fa987a49098d04293eaa11f3a12d8af644e017ec478f60b2aa"
+    },
+    "rspec-advanced": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/rspec/skills/rspec-advanced/SKILL.md",
+      "computedHash": "7a0e66500cab5bccf046509007c61b9f8a204dc2340fc08d1406c8ca1a165e54"
+    },
+    "rspec-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/rspec/skills/rspec-fundamentals/SKILL.md",
+      "computedHash": "8781cf588b5add9fa2368ff8f536feed259d2d92f0f2745c9df2879db048e0e2"
+    },
+    "rspec-mocking": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/rspec/skills/rspec-mocking/SKILL.md",
+      "computedHash": "d3ef5bb2dc819947b412b420dd75e5193734a3fa1d11f7c776b9e7a586fbcd0a"
+    },
+    "rubocop-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/rubocop/skills/rubocop-configuration/SKILL.md",
+      "computedHash": "2d9d6186ecbc2b55ccf0354ae3c3da7fdb13f62d776c770f5d56aa7fca88eee0"
+    },
+    "rubocop-cops": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/rubocop/skills/rubocop-cops/SKILL.md",
+      "computedHash": "5efc0aae8171ef85f95e0ed73e7d201cd80cae99218580d1fdfc693b876733f1"
+    },
+    "rubocop-integration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/rubocop/skills/rubocop-integration/SKILL.md",
+      "computedHash": "8dc8f3ed2804810ac3e0137c2dbc90d50147815e8b379179e21ff0a20518cb2c"
+    },
+    "ruby-blocks-procs-lambdas": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/ruby/skills/ruby-blocks-procs-lambdas/SKILL.md",
+      "computedHash": "877c20ec9135c337c94656c44ca5e9fbe3a790e0ba9d2f967b3d165af2d2b510"
+    },
+    "ruby-gems-bundler": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/ruby/skills/ruby-gems-and-bundler/SKILL.md",
+      "computedHash": "27d93cdcd8f21208157c7dd1e89995662ab4464ffc9384d0419e87ae9e609b2d"
+    },
+    "ruby-metaprogramming": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/ruby/skills/ruby-metaprogramming/SKILL.md",
+      "computedHash": "5026d161bcbd4d6b5451debf77eaae017ad67a75f25bade21b32e16ba805b724"
+    },
+    "ruby-oop": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/ruby/skills/ruby-object-oriented-programming/SKILL.md",
+      "computedHash": "d33fbc7aa54209f99bdf85e7334f5c73c71ede9cf5df51a1e89c972f3456702f"
+    },
+    "ruby-standard-library": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/ruby/skills/ruby-standard-library/SKILL.md",
+      "computedHash": "e3a11b476889322ae0bba5f0d55fc31762508c8e61fb3d29eff6c977d4ec2908"
+    },
+    "runbooks-incident-response": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/runbooks/skills/incident-response/SKILL.md",
+      "computedHash": "2cbbcf5afce236822dcdae85926d8993c6f9f4d6bab29684f77d68526183e16f"
+    },
+    "runbooks-structure": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/runbooks/skills/runbook-structure/SKILL.md",
+      "computedHash": "545b9ddbc3eca33647ae2fa8ba21dbe0f8a09dd7eee2085eb1d2e3a90758151e"
+    },
+    "runbooks-troubleshooting-guides": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/runbooks/skills/troubleshooting-guides/SKILL.md",
+      "computedHash": "3472354390f8b9a4b9a20d0f4709ddf3f138c61da1337de93fd3bf8dcc74e0d7"
+    },
+    "rust-async-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/rust/skills/rust-async-patterns/SKILL.md",
+      "computedHash": "674c84fc9262e3a4436db2fa502021c81bd8158ea7ecd904481470e9ba2e80f7"
+    },
+    "rust-error-handling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/rust/skills/rust-error-handling/SKILL.md",
+      "computedHash": "bc86e2e1ffb7ba6f8b0d34de1c8882b3d80c2317dbb642a7d51012a23a1927eb"
+    },
+    "rust-ownership-system": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/rust/skills/rust-ownership-system/SKILL.md",
+      "computedHash": "a99a887995472a325823c9d2854315fa10bf5beac8afc5a3df50dd39b7591ac4"
+    },
+    "scratch-workspace": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/scratch/skills/scratch-workspace/SKILL.md",
+      "computedHash": "b581ee0fc69972b3b105e77c5b2983dfa2687c45d2d5e280b62035fb91c6584b"
+    },
+    "search": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/search/SKILL.md",
+      "computedHash": "eb9c7df37834c6ce40ff25b4e70bc903fbb901b537316cfd5e4444bd2b65be00"
+    },
+    "search-code": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/github/skills/search-code/SKILL.md",
+      "computedHash": "843e222b7444e81842f1b408a4fea57ba9654dd1bf8b30d69beb86ac3fe71e04"
+    },
+    "sentry-alerts-issues": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sentry/skills/alerts-issues/SKILL.md",
+      "computedHash": "5fbe437df65a4291bdd20e484ec65e785b07e495c888b86eca1b26ed49d38814"
+    },
+    "sentry-error-capturing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sentry/skills/error-capturing/SKILL.md",
+      "computedHash": "0fb417ca8102bc4d66f198506d590cb3f05b83fa325dc0b1b9da0df6b766e46f"
+    },
+    "sentry-performance-monitoring": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sentry/skills/performance-monitoring/SKILL.md",
+      "computedHash": "4feec0521ffa29f57f3e75861c59d09792513d622d459ac9f379ec6feb2c669a"
+    },
+    "sentry-release-management": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sentry/skills/release-management/SKILL.md",
+      "computedHash": "531ff5465f046463aecfa8f0858d5ea97c7da32e4c85121548e1a5612ea54cb6"
+    },
+    "sentry-sdk-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sentry/skills/sdk-configuration/SKILL.md",
+      "computedHash": "254cdf36b49c0bac72e6655956d4ef2d573c6ebb7d9639a3e0847d0fa4ba5c05"
+    },
+    "shell-best-practices": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/shfmt/skills/shell-best-practices/SKILL.md",
+      "computedHash": "73a7595fa8a00e24da90b3cb7720bb827bc5b8ec8a9177ac9a22206dd5969d98"
+    },
+    "shell-error-handling": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/shellcheck/skills/shell-error-handling/SKILL.md",
+      "computedHash": "f7849f4ff2b23bd29a785a907657c0b8598c3a4ff5ae94f56f4e2aded8f5fd13"
+    },
+    "shell-portability": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/shellcheck/skills/shell-portability/SKILL.md",
+      "computedHash": "047e33a7f7d32b7ac498308acf92e7652860804aad04879dca970216e94ba79f"
+    },
+    "shell-scripting-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/shellcheck/skills/shell-scripting-fundamentals/SKILL.md",
+      "computedHash": "93c33b7a4da8fd234de583f4d73d9a6e2a269d01a0d48aad25eda421f3ea5145"
+    },
+    "shfmt-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/shfmt/skills/shfmt-configuration/SKILL.md",
+      "computedHash": "5e5defd54319d14dcbd14cada59d8ec95240eb2bb20d25f65a5c3cafae8be67b"
+    },
+    "shfmt-formatting": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/validation/shfmt/skills/shfmt-formatting/SKILL.md",
+      "computedHash": "73981448957a777e811aef88f26086bf13e5ad7807f16dea6e6d48f76a26c644"
+    },
+    "silent-execution": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/silent-execution/SKILL.md",
+      "computedHash": "39820ed1053d41862267412efbfa6622a62646ebc0467c6efa31e812dd4a7e90"
+    },
+    "simplicity-principles": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/simplicity-principles/SKILL.md",
+      "computedHash": "40bde47fbacc927f1452d935e402394dfbe35eb47cc729d688a30c03eb22859c"
+    },
+    "sip-authentication-security": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sip/skills/sip-authentication-security/SKILL.md",
+      "computedHash": "d8f0c1658f75b6faf496d8fd3da593f5c1ec0075d1fa43fba781adfbd302e28e"
+    },
+    "sip-media-negotiation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sip/skills/sip-media-negotiation/SKILL.md",
+      "computedHash": "95179ec287717211102efd71e8fb01d11f13981e115e0aae9e42ea5be0012ff7"
+    },
+    "sip-protocol-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/sip/skills/sip-protocol-fundamentals/SKILL.md",
+      "computedHash": "f710d2e80946a44960bebd14990a96167b10247c20d080e5d153ef7d3e39d683"
+    },
+    "solid-principles": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/solid-principles/SKILL.md",
+      "computedHash": "65b2b910ecd234b09c9c6b95616df5bb45e0a3f00c3124c796697e892e08cddb"
+    },
+    "sop-authoring": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/agent-sop/skills/sop-authoring/SKILL.md",
+      "computedHash": "0160558f9dce2a7ab5d49a7dcc30e662b582d11f8ade4096208b10705b14c4ef"
+    },
+    "sop-maintenance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/agent-sop/skills/sop-maintenance/SKILL.md",
+      "computedHash": "ccf18d2d0fdc61ebffbcb70e6bbdcf5eaf9f26900733a40fb17a93fe09c04b98"
+    },
+    "sop-rfc2119": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/agent-sop/skills/sop-rfc2119/SKILL.md",
+      "computedHash": "6926ddce4ead8554457ffdbff0b42f10809c0fbd353d0719d45f262a7c87daea"
+    },
+    "sop-structure": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/agent-sop/skills/sop-structure/SKILL.md",
+      "computedHash": "cc8b4bff9b4b4bc869bbed0e05e6cff97267efe8e8fbc04615e96b75878acca1"
+    },
+    "sre-incident-response": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/disciplines/site-reliability-engineering/skills/sre-incident-response/SKILL.md",
+      "computedHash": "bf66fabdfe534647d7889084404e24f3cc660bf4dd815905dc9505c4a8168175"
+    },
+    "sre-monitoring-and-observability": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/disciplines/site-reliability-engineering/skills/sre-monitoring/SKILL.md",
+      "computedHash": "3828c403d4ceebffc88fdb0593a246fb6023f27ef482388acdd4ea5e946e5ff4"
+    },
+    "sre-reliability-engineering": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/disciplines/site-reliability-engineering/skills/sre-reliability/SKILL.md",
+      "computedHash": "09be0b4ab8af2f08ec8c280a03c326e826825bbbfa17594a5ce553106235d8f2"
+    },
+    "start": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/start/SKILL.md",
+      "computedHash": "c457fd29d9df2c4b1298ecfc4d4963e49bf416e6a931cf966e0f2f2c3be904bf"
+    },
+    "storybook-args-controls": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/storybook/skills/storybook-args-controls/SKILL.md",
+      "computedHash": "ed8b017b6ceae3d92eb45a49e79718c68feb10525144eee9590eef762678ce15"
+    },
+    "storybook-component-documentation": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/storybook/skills/storybook-component-documentation/SKILL.md",
+      "computedHash": "0bc94db65be1629147e2403c5d6a237b67bb13099c0d40f1c402a1a924c5bc3f"
+    },
+    "storybook-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/storybook/skills/storybook-configuration/SKILL.md",
+      "computedHash": "e14d9160d1c1d1086acc5e23b0803aae9838e380526c4d24ee05e473804afc5c"
+    },
+    "storybook-play-functions": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/storybook/skills/storybook-play-functions/SKILL.md",
+      "computedHash": "f7b33ad105c98af911c658541815d0a7ae52cdf9bf6884a68697c874fce3398d"
+    },
+    "storybook-story-writing": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/storybook/skills/storybook-story-writing/SKILL.md",
+      "computedHash": "83eb7f64071715192ee1e3be34eb607c4fed6adbf6eb8f5bd1afdbd14cf057f5"
+    },
+    "structural-design-principles": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/structural-design-principles/SKILL.md",
+      "computedHash": "d12b88041fe3e2b6d7390355d4f569d70be885b1176f66638399303d6d37b1b6"
+    },
+    "svelteflow-custom-nodes": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/svelteflow/skills/svelteflow-custom-nodes/SKILL.md",
+      "computedHash": "aa362c3947a0e5f1b5609f715e22c9e45b96ad1a079fb380af7a9d6e8d2b3e0f"
+    },
+    "svelteflow-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/svelteflow/skills/svelteflow-fundamentals/SKILL.md",
+      "computedHash": "6f65c0876789f6549816e455575774b4277f0f926f8aa24b1d624549783ad9d7"
+    },
+    "syncpack-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/syncpack/skills/syncpack-configuration/SKILL.md",
+      "computedHash": "5a350a713c39afdc2721cf95a8af5bbc6b42e12b76840c1c58cbd640caff668e"
+    },
+    "syncpack-version-groups": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/syncpack/skills/syncpack-version-groups/SKILL.md",
+      "computedHash": "cddbb6f627e914110503106486038284b3521db3dd827f4bcdfdf5802549449b"
+    },
+    "tailwind-components": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/tailwind/skills/tailwind-components/SKILL.md",
+      "computedHash": "273dec636b0dd4358bcaa5d06ada8cb9a615c203a97637b3d22475cad9a8617a"
+    },
+    "tailwind-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/tailwind/skills/tailwind-configuration/SKILL.md",
+      "computedHash": "20718d90333de6db3d3a7d00ea58dd9ad9f7016d779708881ac71f80215da080"
+    },
+    "tailwind-performance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/tailwind/skills/tailwind-performance/SKILL.md",
+      "computedHash": "0d531367a49b52d9f413d99009d864e125f98adde54e91976ed2dc94fa76c372"
+    },
+    "tailwind-responsive-design": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/tailwind/skills/tailwind-responsive-design/SKILL.md",
+      "computedHash": "45695fb47d312408807819630f0034590b83e2a3489d23902346b4468269cfaa"
+    },
+    "tailwind-utility-classes": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/tailwind/skills/tailwind-utility-classes/SKILL.md",
+      "computedHash": "3d1484a9c01d94d4f4b3707a6a124e24acda4737b7b474d67b52064f10bcb6f1"
+    },
+    "task": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/task/SKILL.md",
+      "computedHash": "4e83986fc2c77c255d9da56ab7597de890730dc488359bcfd4cc19ed5a1e25ff"
+    },
+    "tensorflow-data-pipelines": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/tensorflow/skills/tensorflow-data-pipelines/SKILL.md",
+      "computedHash": "890b736b172fb5dd4ed8cfd04e0ba3cc283196343f47f305a81362a11fff3165"
+    },
+    "tensorflow-model-deployment": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/tensorflow/skills/tensorflow-model-deployment/SKILL.md",
+      "computedHash": "21e122574665424a587ded54deb600ad396eddfe78c07fcc8198c05c5bac855e"
+    },
+    "tensorflow-neural-networks": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/specialized/tensorflow/skills/tensorflow-neural-networks/SKILL.md",
+      "computedHash": "b1aab5ea6591937abe070b36a5d6b6c784557b7bf3647438926a7b2ffb64be16"
+    },
+    "terraform-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/terraform/skills/terraform-configuration/SKILL.md",
+      "computedHash": "c0d371fcb94e90e7905c633ca9cc8754092b418a0cb3c2c9979158dad939c994"
+    },
+    "terraform-modules": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/terraform/skills/terraform-modules/SKILL.md",
+      "computedHash": "e87f6b0be259ec7aca818893a7da708d1a4189aec12849f75521693946b55773"
+    },
+    "terraform-state": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/terraform/skills/terraform-state/SKILL.md",
+      "computedHash": "c62039b260f4e0f88034fb1f9c26d461a89446194ba4052a161e6156edf1a3ea"
+    },
+    "test": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/test/SKILL.md",
+      "computedHash": "2a1821c7f0feab4aa19c6af01d9c30a5cd737772c2faa43a65c5dc2c5c5512f5"
+    },
+    "test-driven-development": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/patterns/tdd/skills/test-driven-development/SKILL.md",
+      "computedHash": "1b90dbdc1a81201c3f30e6319e13c5cdee301ca3a5f150f012879cb8d4166610"
+    },
+    "testng-data-driven": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/testng/skills/testng-data-driven/SKILL.md",
+      "computedHash": "d6b39f6078601fba54388b086ddd09378ec6f249f063af2ea1f126ee2a5138e0"
+    },
+    "testng-fundamentals": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/testng/skills/testng-fundamentals/SKILL.md",
+      "computedHash": "49e7ba869ca5830557a68db830a5d3f5018b7dc3e5845b04d0ed3ef92b246363"
+    },
+    "testng-parallel": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/testng/skills/testng-parallel/SKILL.md",
+      "computedHash": "e761dc9648143668afc894d4d4240999a450d502e1bcecefc820ac50a634bdab"
+    },
+    "ticket": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/jira/skills/ticket/SKILL.md",
+      "computedHash": "05cf58ff95ec1a3449fc5ac5d491e23d56088bd72165bac238330911da7170ad"
+    },
+    "token-efficiency": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/core/skills/token-efficiency/SKILL.md",
+      "computedHash": "cc7a3b42c95b82d3153f2d5f8fa8c5b152b930b61a8998656b9685d27f26f42b"
+    },
+    "typescript-async-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/typescript/skills/typescript-async-patterns/SKILL.md",
+      "computedHash": "6bae5bb4aaeac096a56d6cd1168e2b407325d28d4898030443f3983836da0ec7"
+    },
+    "typescript-type-system": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/typescript/skills/typescript-typescript-type-system/SKILL.md",
+      "computedHash": "f2ad6b68eeac41a7252d9e110b998f9905c8aff23988e6673ce65b699cb52d94"
+    },
+    "typescript-utility-types": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/languages/typescript/skills/typescript-utility-types/SKILL.md",
+      "computedHash": "9a5783432d6d5ef79baaedb8c1b5973fe2dd9cb03a5de220c13cfd490dcec7e8"
+    },
+    "update-sop": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/agent-sop/skills/update-sop/SKILL.md",
+      "computedHash": "c44e84a4b0bccc4a1d07f4da3f153879005cdc42c9adc9a0ffef2701133608b9"
+    },
+    "validate": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/clickup/skills/validate/SKILL.md",
+      "computedHash": "9749d5ec9091a50b34793a9312d3ba93f24a73a745c4425065fc5029d0662281"
+    },
+    "view-pipeline": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/gitlab/skills/view-pipeline/SKILL.md",
+      "computedHash": "3fcb4dc77bb7819f6396ec8776794f4cbe69468b943b5fb2cea16b63d364839b"
+    },
+    "view-workflow": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/services/github/skills/view-workflow/SKILL.md",
+      "computedHash": "0fc3328f7feb12182aa87c6d1037a0021d4eca07b8c1a442ed6c5c793d61f1cd"
+    },
+    "vitest-configuration": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/vitest/skills/vitest-configuration/SKILL.md",
+      "computedHash": "7f2740cb3aa50cecb884c0bb7874e78aa1115be4996d93313e3b96d1f46c5c40"
+    },
+    "vitest-performance": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/vitest/skills/vitest-performance/SKILL.md",
+      "computedHash": "4dd843e691704be82ec0cc5cea8690d9ff6d41d4d3966d196dd354ecbdf64b61"
+    },
+    "vitest-testing-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/tools/vitest/skills/vitest-testing-patterns/SKILL.md",
+      "computedHash": "acb0308f4a776aadb56e733a70601528bb8ff93f97771b0553ebfec61230b0aa"
+    },
+    "vue-component-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/vue/skills/vue-component-patterns/SKILL.md",
+      "computedHash": "8a92c63c794f60bdee250b99585f6d66fcabcff83a87b68fbf52e05ca61bff51"
+    },
+    "vue-composition-api": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/vue/skills/vue-composition-api/SKILL.md",
+      "computedHash": "a9a589e639dbf74f318086248b6a5aefad520e4b69143d8a7a79908b989a2108"
+    },
+    "vue-reactivity-system": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/vue/skills/vue-reactivity-system/SKILL.md",
+      "computedHash": "5ea3c8e0c2cd88b446863891d60473479c29e09286b7972104b73655b4374c01"
+    },
+    "zustand-advanced-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/zustand/skills/zustand-advanced-patterns/SKILL.md",
+      "computedHash": "1b475289d97cff0d0f298a7c904f4a92154cc4daa5c56f96d1dd4278c07703b1"
+    },
+    "zustand-middleware": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/zustand/skills/zustand-middleware/SKILL.md",
+      "computedHash": "9f17a31cd2d781a418deefacec72b11e2115aed2fc41c7b005cf2d82386411c5"
+    },
+    "zustand-store-patterns": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/zustand/skills/zustand-store-patterns/SKILL.md",
+      "computedHash": "2933ead3ade81d95bb639e067610acd89e97745729e66b6527900b2848ceb728"
+    },
+    "zustand-typescript": {
+      "source": "TheBushidoCollective/han",
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "sourceType": "github",
+      "skillPath": "plugins/frameworks/zustand/skills/zustand-typescript/SKILL.md",
+      "computedHash": "2023cea720331b6ead2d62a132ca8a0ae93dac89337adb120f849e5f0c9c7652"
+    }
+  }
+}

@@ -74,6 +74,41 @@ impl LibraryFilter {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BrowseFilter {
+    All,
+    Atlas,
+    Sprites,
+    Models,
+    Textures,
+    TextureSwap,
+    Json,
+}
+
+impl BrowseFilter {
+    pub const ALL: [BrowseFilter; 7] = [
+        BrowseFilter::All,
+        BrowseFilter::Atlas,
+        BrowseFilter::Sprites,
+        BrowseFilter::Models,
+        BrowseFilter::Textures,
+        BrowseFilter::TextureSwap,
+        BrowseFilter::Json,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            BrowseFilter::All => "Everything",
+            BrowseFilter::Atlas => "Atlas",
+            BrowseFilter::Sprites => "Sprites",
+            BrowseFilter::Models => "Models",
+            BrowseFilter::Textures => "Textures",
+            BrowseFilter::TextureSwap => "Tex swap",
+            BrowseFilter::Json => "Live JSON",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ProfileLayout {
     Grid,
     List,
@@ -320,6 +355,18 @@ pub struct UiState {
     pub settings_section: SettingsSection,
     pub library_filter: LibraryFilter,
     pub library_query: String,
+    pub browse_filter: BrowseFilter,
+    pub browse_query: String,
+    pub atlas_open: bool,
+    pub atlas_zoom: f32,
+    pub json_query: String,
+    pub json_selected: Option<String>,
+    pub json_editor: String,
+    pub json_status: String,
+    pub texture_swap_query: String,
+    pub texture_swap_selected: Option<String>,
+    pub texture_swap_file_path: String,
+    pub texture_swap_status: String,
     pub focus_search: bool,
     pub profile_layout: ProfileLayout,
     pub downloads: Vec<DownloadItem>,
@@ -374,6 +421,18 @@ impl Default for UiState {
             settings_section: SettingsSection::Appearance,
             library_filter: LibraryFilter::All,
             library_query: String::new(),
+            browse_filter: BrowseFilter::All,
+            browse_query: String::new(),
+            atlas_open: false,
+            atlas_zoom: 2.0,
+            json_query: String::new(),
+            json_selected: None,
+            json_editor: String::new(),
+            json_status: "Pick a JSON resource to edit it live".into(),
+            texture_swap_query: String::new(),
+            texture_swap_selected: None,
+            texture_swap_file_path: String::new(),
+            texture_swap_status: "Pick a jar texture, then load or drop a PNG".into(),
             focus_search: false,
             profile_layout: ProfileLayout::Grid,
             downloads: Vec::new(),

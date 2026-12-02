@@ -3,8 +3,8 @@
 
 
 
-#ifndef MATTICRAFT_MC_BLOCKSTATE_BLOCKSTATE_H
-#define MATTICRAFT_MC_BLOCKSTATE_BLOCKSTATE_H
+#ifndef LIBMATTI_MC_BLOCKSTATE_BLOCKSTATE_H
+#define LIBMATTI_MC_BLOCKSTATE_BLOCKSTATE_H
 
 #include "libmatti/net/minecraft/world/level/block/state/StateHolder.h"
 

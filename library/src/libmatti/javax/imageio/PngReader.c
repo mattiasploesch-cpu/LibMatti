@@ -147,6 +147,7 @@ static void emit_row(const unsigned char *line, int rowWidth, int channels, int 
 
         {
             int gray = read_sample(line, x, 0, channels, bitDepth);
+            int rawGray = gray;
             if (bitDepth < 8)
             {
 // Java: the smaller depths are scaled to the full 8-bit range
@@ -155,6 +156,15 @@ static void emit_row(const unsigned char *line, int rowWidth, int channels, int 
             }
             r = g = b = (unsigned char) gray;
             if (channels == 2) a = (unsigned char) read_sample(line, x, 1, channels, bitDepth);
+// Java: PNG tRNS for grayscale is a single transparent sample (stored as
+            // a 16-bit value). 1.21's grass side overlay uses exactly this: a
+            // grayscale texture whose black pixels must become transparent.
+            if (trns != NULL && trnsCount >= 2 && bitDepth <= 8)
+            {
+                int key = trns[1];
+                if (rawGray == key)
+                    a = 0;
+            }
             break;
         }
         case 2:
@@ -166,6 +176,11 @@ static void emit_row(const unsigned char *line, int rowWidth, int channels, int 
             g = (unsigned char) read_sample(line, x, 1, channels, bitDepth);
             b = (unsigned char) read_sample(line, x, 2, channels, bitDepth);
             if (channels == 4) a = (unsigned char) read_sample(line, x, 3, channels, bitDepth);
+// Java: PNG tRNS for truecolour is the transparent RGB sample (three
+            // 16-bit values); the 8-bit textures use the low byte of each pair.
+            if (trns != NULL && trnsCount >= 6 && bitDepth <= 8
+                && r == trns[1] && g == trns[3] && b == trns[5])
+                a = 0;
             break;
         }
         case 3:
@@ -442,8 +457,10 @@ unsigned char *LIBMATTI_JXI_PngReader_Decode(const unsigned char *data, size_t l
     }
     inflateEnd(&stream);
 
-// Java: the pass loop - a non-interlaced image is one pass with a single geometry
-    int imageChannels = colorTypeValue == 3 ? palette_channels(bitDepth, trnsCount) : channels;
+// Java: the pass loop - a non-interlaced image is one pass with a single
+    // geometry. Palette scanlines always carry one index sample; tRNS supplies
+    // the alpha band after the index lookup, it is not a second input channel.
+    int imageChannels = colorTypeValue == 3 ? 1 : channels;
     size_t lineBytes = scanline_bytes(widthValue, imageChannels, bitDepth);
     size_t rawPosition = 0;
 

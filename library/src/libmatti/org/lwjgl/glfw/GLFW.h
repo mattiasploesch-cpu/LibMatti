@@ -25,6 +25,7 @@
 #define LIBMATTI_GLFW_OPENGL_DEBUG_CONTEXT 0x00022007
 #define LIBMATTI_GLFW_SOFT_FULLSCREEN 0x00020010
 #define LIBMATTI_GLFW_VISIBLE 0x00020004
+#define LIBMATTI_GLFW_FOCUSED 0x0002000D
 #define LIBMATTI_GLFW_RESIZABLE 0x00020003
 #define LIBMATTI_GLFW_DECORATED 0x00020001
 #define LIBMATTI_GLFW_PLATFORM 0x00050003
@@ -39,16 +40,49 @@
 #define LIBMATTI_GLFW_CURSOR_DISABLED 0x00034003
 #define LIBMATTI_GLFW_KEY_SPACE 32
 #define LIBMATTI_GLFW_KEY_A 65
-#define LIBMATTI_GLFW_KEY_S 83
+#define LIBMATTI_GLFW_KEY_B 66
+#define LIBMATTI_GLFW_KEY_C 67
 #define LIBMATTI_GLFW_KEY_D 68
+#define LIBMATTI_GLFW_KEY_E 69
+#define LIBMATTI_GLFW_KEY_F 70
+#define LIBMATTI_GLFW_KEY_G 71
+#define LIBMATTI_GLFW_KEY_H 72
+#define LIBMATTI_GLFW_KEY_I 73
+#define LIBMATTI_GLFW_KEY_J 74
+#define LIBMATTI_GLFW_KEY_K 75
+#define LIBMATTI_GLFW_KEY_L 76
+#define LIBMATTI_GLFW_KEY_M 77
+#define LIBMATTI_GLFW_KEY_N 78
+#define LIBMATTI_GLFW_KEY_O 79
+#define LIBMATTI_GLFW_KEY_P 80
+#define LIBMATTI_GLFW_KEY_Q 81
+#define LIBMATTI_GLFW_KEY_R 82
+#define LIBMATTI_GLFW_KEY_S 83
+#define LIBMATTI_GLFW_KEY_T 84
+#define LIBMATTI_GLFW_KEY_U 85
+#define LIBMATTI_GLFW_KEY_V 86
 #define LIBMATTI_GLFW_KEY_W 87
+#define LIBMATTI_GLFW_KEY_X 88
+#define LIBMATTI_GLFW_KEY_Y 89
+#define LIBMATTI_GLFW_KEY_Z 90
 #define LIBMATTI_GLFW_KEY_ESCAPE 256
+// text-entry keys the chat screen polls
+#define LIBMATTI_GLFW_KEY_ENTER 257
+#define LIBMATTI_GLFW_KEY_BACKSPACE 259
+#define LIBMATTI_GLFW_KEY_DELETE 261
+#define LIBMATTI_GLFW_KEY_UP 265
+#define LIBMATTI_GLFW_KEY_DOWN 264
+#define LIBMATTI_GLFW_KEY_PAGE_UP 266
+#define LIBMATTI_GLFW_KEY_PAGE_DOWN 267
+#define LIBMATTI_GLFW_KEY_KP_ENTER 335
+#define LIBMATTI_GLFW_KEY_SLASH 47
 // the GLFW key codes the vanilla KeyMappings bind (Java: the Options defaults)
 #define LIBMATTI_GLFW_KEY_LEFT_SHIFT 340
 #define LIBMATTI_GLFW_KEY_LEFT_CONTROL 341
-#define LIBMATTI_GLFW_KEY_E 69
-#define LIBMATTI_GLFW_KEY_Q 81
-#define LIBMATTI_GLFW_KEY_T 84
+#define LIBMATTI_GLFW_KEY_F1 290
+#define LIBMATTI_GLFW_KEY_F2 291
+#define LIBMATTI_GLFW_KEY_F3 292
+#define LIBMATTI_GLFW_KEY_F4 293
 #define LIBMATTI_GLFW_KEY_1 49
 #define LIBMATTI_GLFW_KEY_2 50
 #define LIBMATTI_GLFW_KEY_3 51
@@ -98,6 +132,8 @@ void LIBMATTI_GLFW_glfwSetWindowSizeCallback(long window, LIBMATTI_GLFW_WindowSi
 void LIBMATTI_GLFW_glfwMaximizeWindow(long window);
 // Java: public static void glfwSetWindowPos(long window, int xpos, int ypos)
 void LIBMATTI_GLFW_glfwSetWindowPos(long window, int xpos, int ypos);
+// Java: public static void glfwSetWindowMonitor(long window, long monitor, int xpos, int ypos, int width, int height, int refreshRate) - monitor 0 returns to windowed mode
+void LIBMATTI_GLFW_glfwSetWindowMonitor(long window, long monitor, int xpos, int ypos, int width, int height, int refreshRate);
 // Java: public static void glfwGetWindowPos(long window, int[] xpos, int[] ypos)
 void LIBMATTI_GLFW_glfwGetWindowPos(long window, int *xpos, int *ypos);
 // Java: public static void glfwSetWindowTitle(long window, String title)
@@ -106,6 +142,10 @@ void LIBMATTI_GLFW_glfwSetWindowTitle(long window, const char *title);
 void LIBMATTI_GLFW_glfwShowWindow(long window);
 // Java: public static void glfwPollEvents()
 void LIBMATTI_GLFW_glfwPollEvents(void);
+
+// Mouse wheel: GLFW reports scrolling through a callback, so the port buffers
+// the wheel deltas and hands them out once per frame (menu + hotbar).
+double LIBMATTI_GLFW_glfwConsumeScroll(void);
 // Java: public static void glfwMakeContextCurrent(long window)
 void LIBMATTI_GLFW_glfwMakeContextCurrent(long window);
 
@@ -124,12 +164,19 @@ int LIBMATTI_GLFW_glfwGetError(const char **description);
 int LIBMATTI_GLFW_glfwWindowShouldClose(long window);
 // Java: public static int glfwGetKey(long window, int key)
 int LIBMATTI_GLFW_glfwGetKey(long window, int key);
+// Java: public static int glfwGetWindowAttrib(long window, int attrib)
+int LIBMATTI_GLFW_glfwGetWindowAttrib(long window, int attrib);
 // Java: public static int glfwGetMouseButton(long window, int button)
 int LIBMATTI_GLFW_glfwGetMouseButton(long window, int button);
 // Java: public static void glfwSetInputMode(long window, int mode, int value)
 void LIBMATTI_GLFW_glfwSetInputMode(long window, int mode, int value);
 // Java: public static void glfwGetCursorPos(long window, double[] xpos, double[] ypos)
 void LIBMATTI_GLFW_glfwGetCursorPos(long window, double *xpos, double *ypos);
+// Java: public static String glfwGetClipboardString(long window) - NULL when
+// the clipboard is empty or GLFW is unavailable.
+const char *LIBMATTI_GLFW_glfwGetClipboardString(long window);
+// Java: public static void glfwSetClipboardString(long window, String string)
+void LIBMATTI_GLFW_glfwSetClipboardString(long window, const char *string);
 
 void LIBMATTI_GLFW_glfwTerminate(void);
 

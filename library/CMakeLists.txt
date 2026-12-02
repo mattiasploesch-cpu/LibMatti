@@ -1,3 +1,7 @@
+cmake_minimum_required(VERSION 4.4)
+
+project(MattiLib)
+
 file(GLOB_RECURSE LIBMATTI_SOURCES
         CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
@@ -5,6 +9,10 @@ file(GLOB_RECURSE LIBMATTI_SOURCES
 # The Android Gradle build keeps its CMake cache and compiler probes inside
 # the source tree (src/mobile/matti-kotlin/.cxx); never compile those objects.
 list(FILTER LIBMATTI_SOURCES EXCLUDE REGEX "/\\.cxx/|/CMakeFiles/")
+list(FILTER LIBMATTI_SOURCES EXCLUDE REGEX "/matti/launcher/")
+# The generated API stubs are included by matti/mod.c so every missing
+# NeoForge/vanilla function has its NotImplementedException in mod.c.
+list(FILTER LIBMATTI_SOURCES EXCLUDE REGEX "/matti/api_generated\\.c$")
 
 # stb_truetype (used by the LWJGL STBTruetype port) instantiates in exactly
 # one translation unit, like the upstream "easy to use" section says.
@@ -176,6 +184,18 @@ matti_add_rust_staticlib(matti_rust
 # The static archive the clients and tests link.
 add_library(matti STATIC)
 target_link_libraries(matti PUBLIC matti_objects)
+
+if(NOT MATTI_MOBILE_ONLY AND NOT ANDROID)
+    add_library(matti_launcher_api SHARED
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/libmatti/matti/launcher/launcher.c")
+    target_link_libraries(matti_launcher_api PRIVATE matti)
+    target_include_directories(matti_launcher_api PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    set_target_properties(matti_launcher_api PROPERTIES
+            OUTPUT_NAME matti_launcher
+            WINDOWS_EXPORT_ALL_SYMBOLS ON
+            POSITION_INDEPENDENT_CODE ON)
+endif()
 
 # The single shared artifact: all layer/API backends, the C API, the embedded
 # Rust window and the GUI assets. Consumers can dlopen it; the platform, the

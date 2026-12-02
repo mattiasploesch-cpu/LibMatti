@@ -65,6 +65,20 @@ void LIBMATTI_MC_BlockRenderDispatcher_RenderBatched(
                  const LIBMATTI_MC_BakedQuad *quad, float r, float g, float b, int lightmap),
     void *sinkUserdata);
 
+// Same path with an already-resolved model. The section compiler caches the
+// model per block state and uses this to avoid a second model-map lookup for
+// every block.
+void LIBMATTI_MC_BlockRenderDispatcher_RenderBatchedModel(
+    LIBMATTI_MC_BlockRenderDispatcher *dispatcher,
+    const struct LIBMATTI_MC_BlockState *state,
+    const struct LIBMATTI_MC_QuadCollection *model,
+    const struct LIBMATTI_MC_BlockPos *pos,
+    struct LIBMATTI_MC_BlockAndTintGetter *level,
+    int checkSides,
+    void (*sink)(void *userdata, int corner, const float vertexPos[3],
+                 const LIBMATTI_MC_BakedQuad *quad, float r, float g, float b, int lightmap),
+    void *sinkUserdata);
+
 #ifdef __cplusplus
 }
 #endif

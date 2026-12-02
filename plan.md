@@ -92,6 +92,23 @@ Vor P0 fertig (frühere Meilensteine, nicht Teil des Plans):
 
 **Status: erreicht** — First-Person-Spawn auf der Plattform, Mouse-Look + WASD-Walk über den GLFW-Port (Cursor-Delta dreht, Tasten laufen in der Yaw-Ebene), texturiertes Terrain, Himmel/Sonne/Mond/Sterne/Wolken über dem Spieler.
 
+### P4.6 — Welt-Streaming (Grundlage umgesetzt)
+
+| # | Was | Status | Anmerkung |
+|---|-----|--------|-----------|
+| 1 | Client-Chunk-Quelle um den Spieler | ✅ | `WorldRenderer` hält 11×11 Chunks (Radius 5) und streamt beim Überqueren einer Chunk-Grenze nach |
+| 2 | Deterministische Superflat-Welt | ✅ | Gras/Dirt/Stone, 2 nicht-leere Sections pro Chunk, 242 Sections beim Start |
+| 3 | Section-Registrierung + Dirty-Rebuild | ✅ | Laden/Entladen, 3×3-Nachbarschaft wird an Chunk-Grenzen neu gebacken |
+| 4 | Sichtbares Culling + Draw aller Sections | ✅ | Frustum-Culling bleibt aktiv; alle geladenen Sections laufen durch den bestehenden Compiler |
+| 5 | UI→Welt-Einstieg | ✅ | `runClient --ui-screen world` und der Singleplayer-Button schließen die 2D-UI und starten den nativen C-Loop |
+| 6 | Noise-/Biome-Generierung | ✅ | `NoiseBasedChunkGenerator` (NoiseRouter/DensityGraph/NoiseChunk/Aquifer) ersetzt die Superflat-Quelle; Climate-Noise wählt 13 Biome, Dichte-Graph füllt Blöcke, Surface-/Feature-Pass setzt Gras/Sand/Schnee, Bäume und Pflanzen. `worldstream` prüft Seed-Abhängigkeit, Höhenvarianz und Biome |
+| 7 | Light-Engine | ⬜ | Sky-/Blocklicht in den Vertexdaten; Today nutzt der Compiler den bestehenden Light-Pack |
+| 8 | Entity-/BlockEntity-Rendering | ⬜ | Entities sind bereits im Level, aber noch nicht im Weltpass |
+| 9 | Persistenz/Anvil | ⬜ | Chunks werden aktuell nur im RAM gehalten |
+| 10 | Asynchrones Meshing/LOD | ⬜ | Compile läuft noch synchron; als Nächstes Messen und dann Worker |
+
+**Status:** Die Welt ist nicht mehr auf zwei Demo-Sections beschränkt. Der Client lädt einen echten Chunk-Ring, registriert alle nicht-leeren Sections, entlädt entfernte Chunks und markiert Nachbar-Sections für den Rebuild. Der echte Lauf meldet `World stream ready: 121 chunks, 242 sections (radius 5)` und beendet die Terrain-Phase sauber.
+
 ────────────────────────────────────────────────────────────────────────────────
 
 ## P5 — Spieler & Interaktion
@@ -101,7 +118,7 @@ Vor P0 fertig (frühere Meilensteine, nicht Teil des Plans):
 | 1 | Entity-Hierarchie + EntityType-Registry                          | ✅     |
 | 2 | Player/LocalPlayer, Input/KeyMapping (GLFW-Port liefert die Tasten) | ✅   |
 | 3 | Physik/Kollision (AABB-Sweep gegen BlockStates)                   | ✅     |
-| 4 | Raycast/HitResult (Block klicken)                                 | ⬜     |
+| 4 | Raycast/HitResult (Block klicken)                                 | ✅     | `HitResult`/`BlockHitResult`, `ClipContext` (Block/Fluid), `VoxelShape` als Mehr-Box-Shape, `BlockGetter.traverseBlocks`/`clip`; der Client-Pick (`GameRenderer.pick` → `Entity.pick` → `Level.clip`, Block.OUTLINE, Fluid.NONE, Reichweite 4.5) läuft darüber; echte Treppen-/Slab-/Tür-/Trapdoor-/Wand-/Zauntor-/Zaun-/Kreuz-Formen, `FluidState` und die Familien-Tags; `raycast`-Harness grün |
 | 5 | GameRenderer/HUD (Crosshair, Hotbar)                              | ⬜     |
 | 6 | Sound-Engine (OpenAL-Binding)                                     | ⬜     |
 
@@ -176,6 +193,7 @@ Vor P0 fertig (frühere Meilensteine, nicht Teil des Plans):
 | `chunkmesh`  | P4.1-Compile-Pipeline über eine echte Level-Region (VisGraph, Layer-Packing) |
 | `atlastextures` | P4.2: Vanilla-Modelle backen gegen den echten Block-Atlas (24 Checks)    |
 | `ao`         | P4.4: AO-Kern über echtem Level, BlockColors-Provider, Shade-Tabelle, Tesselate-Pfad (14 Checks) |
+| `raycast`    | P5.4: ClipContext/HitResult/BlockHitResult durch `BlockGetter.clip` (DDA, Mehr-Box-VoxelShape-Clip, Innentref­fer, FluidState/SOURCE_ONLY, COLLIDER vs. OUTLINE, Treppen/Türen/Trapdoors/Wände/Zauntore/Zäune/Pflanzen, Default-States, Familien-Tags, FALLDAMAGE_RESETTING; 80 Checks) |
 
 Run-Configurations (CLion): **runClient** (der eine Client mit allem), **build mods** (baut alle Mods aus `mods/`), **matticraft** (Client mit Tests).
 
@@ -191,4 +209,19 @@ Run-Configurations (CLion): **runClient** (der eine Client mit allem), **build m
 6. ~~**P5.1:** Entity-Hierarchie + EntityType-Registry~~ ✅ erledigt — EntityAttachments/EntityDimensions/MobCategory, Entity-Basis (Pos/Rot/BBox, Tags, NBT-Roundtrip, Removal-Lifecycle), EntityType-Builder + Registry, 13 Vanilla-Typen, Level-Entity-Surface (Add/Remove/GetEntitiesInBox); entity-Harness grün.
 7. ~~**P5.2:** Player/LocalPlayer, Input/KeyMapping~~ ✅ erledigt — Abilities, FoodData/FoodConstants (Eat/Exhaustion/NBT), Player-Struct (Health-Clamp, abilities/food Defaults, Player-NBT mit XpP/Score/abilities-Subtag), KeyMapping-Registry (ALL/MAP-Tabellen, Set/Click/ReleaseAll, Vanilla-Bindings mit Mouse-Typen), Input-Record + Vec2 (MoveVector-Normalize), LocalPlayer (KeyboardInput-Tick 1:1, Java-Strafe-Konvention +1 links); Client fährt Camera/Position über die LocalPlayer-Entity (Mouse-Look über Entity.turn), player-Harness grün.
 8. ~~**P5.3:** Physik/Kollision~~ ✅ erledigt — Level-Blockkollisionen (GetBlockCollisions/NoBlockCollision über hasCollision-Gate), Entity-Collide-Sweep (axisStepOrder |x|<|z| ? YZX : YXZ, Shapes.collide-Reduktion per Achse), Entity_Move (MoverType, noPhysics-Pfad, Collision-Flags, On-Ground, Horizontal-Motion-Reset); Client läuft auf Gravity (-0.08·0.98, Friction 0.91) + Vanilla-Jump (+0.42) über Entity_Move, physics-Harness grün.
-9. **Run-Configs/CI:** Stable-Release (workflow_dispatch: AppImage, Portable-Zip, Dev-SDK, `.matti`-Mods, Changelog, SHA256SUMS) steht — siehe `.github/WORKFLOWS.md` für alle Actions.
+9. ~~**Run-Configs/CI:** Stable-Release (workflow_dispatch: AppImage, Portable-Zip, Dev-SDK, `.matti`-Mods, Changelog, SHA256SUMS) steht — siehe `.github/WORKFLOWS.md` für alle Actions.~~
+10. ~~**P5.4:** Raycast/HitResult~~ ✅ erledigt — `HitResult`/`BlockHitResult`/`ClipContext`/`VoxelShape.clip`/`BlockGetter.clip` 1:1 portiert, Client-Pick nutzt `Level.clip`, `raycast`-Harness grün.
+11. ~~**P4.6.6:** Noise-/Biome-Generierung~~ ✅ erledigt — `NoiseBasedChunkGenerator` liefert echtes Terrain; Ursache der flachen, seed-unabhängigen Welt war der fehlerhafte LCG-Multiplier in `java.util.Random` (`0x5DEECE66` statt `0x5DEECE66D`), danach `GetSpawnY` aus der echten Chunk-Heightmap statt aus der groben Basishöhe; `worldstream` 18/18 grün, ctest 30/30.
+12. **P4.6.7:** Light-Engine (Sky-/Blocklicht in den Vertexdaten) — nächster offener Punkt.
+13. **P5.5:** GameRenderer/HUD (Crosshair, Hotbar) — die HUD-Daten (Hotbar, Chat, Pause) stehen schon, es fehlt der GameRenderer-Pass.
+
+### P5.4-Nachtrag (erledigt)
+
+- `VoxelShape` ist kein Ein-Box-Collapse mehr: bis zu 8 Boxen pro Shape, `Shapes.or`-Union und Clip über alle Boxen (nächster Treffer gewinnt).
+- `BlockShapes` leitet die Form aus Block + State ab: Treppen (HALF/FACING/SHAPE → Sockel + Stufe, Innencke zusätzlich die Querstufe, Außenecke = gerade Stufe als Obermenge), Slabs (SLAB_TYPE), Türen (FACING/OPEN/HINGE → 3px-Ebene, exakte `DoorBlock`-Boxen), Trapdoors (FACING/OPEN/HALF → 3px-Klappe bzw. geschlossene Deckplatte), Zauntore (FACING/OPEN/IN_WALL → 4px-Ebene; Kollision offen leer, geschlossen 1,5 Blöcke hoch, Outline bei IN_WALL 13px), Wände (`#walls` → 8×8-Pfosten, mit UP 1,5 Blöcke hoch, plus je ein 6×11-Arm pro `WallSide`; low 14px, tall 16px), Zäune (`#fences` → Pfosten + je eine Schiene), Pflanzen (Kreuz aus zwei 2px-Armen, weiterhin über Block-IDs bis Modelle Geometrie liefern).
+- Default-States folgen jetzt dem Vanilla-`registerDefaultState`: `Block.defaultState` wird beim Registrieren gesetzt (Treppen HALF=bottom/FACING=north/SHAPE=straight, Slabs TYPE=bottom, Türen untere Hälfte/HINGE=left, Trapdoors HALF=bottom, Wände UP=true mit allen vier Seiten NONE) und alle Boolean-Properties starten auf false (die Port-`BooleanProperty` listet `true` zuerst, `any()` hätte sonst open/waterlogged/powered… auf true gesetzt).
+- `BlockTags` kennt zusätzlich die Familien-Tags `#fences`, `#walls`, `#doors`, `#trapdoors`, `#fence_gates`, `#stairs`, `#slabs` (Mitgliedschaft über das Vanilla-ID-Suffix, da die JSON-Tags noch nicht geladen werden) und `BlockShapes` dispatcht darüber statt über Namenslisten.
+- Bewegung: `LocalPlayer_Travel` (LocalPlayer.aiStep → LivingEntity.travel) ersetzt die Ad-hoc-Logik im Client-Loop; Gravitation wirkt auch am Boden, `onGround` bleibt nicht mehr klebrig, der Spieler läuft nicht mehr über Abgründe und bleibt an Wänden hängen (`physics` 34/34).
+- `FluidState`-Port (`Fluid`-Typen, LEVEL→Amount, `isSource`, `getOwnHeight`/`getHeight`, `getShape`): Wasseroberfläche liegt jetzt bei 8/9 statt auf der vollen Blockhöhe; `SOURCE_ONLY` pickt nur echte Quellen, `WATER` matcht auch fließendes Wasser, waterlogged States liefern eine Wasserquelle.
+- `BlockTags`-Modul: `FALL_DAMAGE_RESETTING` (`#climbable`, `sweet_berry_bush`, `cobweb`) und `CLIMBABLE`; `ClipContext.Block.FALLDAMAGE_RESETTING` liefert dafür den Blockwürfel, plus End-/Nether-Portal.
+- Spawn: `GetSpawnY` generiert die Chunk-Säule innerhalb des Streaming-Radius, statt auf die grobe Basishöhe zurückzufallen — der Client spawnt auf `8,65,8` (Ground+1) statt zwei Blöcke darüber.

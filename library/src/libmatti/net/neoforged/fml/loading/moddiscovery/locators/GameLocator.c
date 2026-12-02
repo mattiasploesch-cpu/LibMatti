@@ -283,7 +283,7 @@ static void handleMergedMinecraftAndNeoForgeJar(LIBMATTI_NEOFORGESPI_ILaunchCont
     LIBMATTI_NEOFORGESPI_IModFile *minecraftModFile;
 
 // Java: if (mcJarContents.containsFile("META-INF/neoforged.mods.toml")) pipeline.addJarContent(...)
-    if (LIBMATTI_FML_JarContents_ContainsFile(mcJarContents, LIBMATTI_FML_MODS_TOML))
+    if (LIBMATTI_FML_JarModsDotTomlModFileReader_ModsTomlPath(mcJarContents) != NULL)
     {
         LIBMATTI_NEOFORGESPI_ModFileDiscoveryAttributes attributes =
             LIBMATTI_NEOFORGESPI_ModFileDiscoveryAttributes_Default();
@@ -427,7 +427,7 @@ static void preventLoadingOfObfuscatedClientJar(LIBMATTI_NEOFORGESPI_ILaunchCont
         }
 
 // Java: if (zip.getEntry("META-INF/neoforge.mods.toml") != null) continue;
-        if (LIBMATTI_FML_JarContents_ContainsFile(contents, LIBMATTI_FML_MODS_TOML))
+        if (LIBMATTI_FML_JarModsDotTomlModFileReader_ModsTomlPath(contents) != NULL)
         {
             LIBMATTI_FML_JarContents_Close(contents);
             free(jarPath);

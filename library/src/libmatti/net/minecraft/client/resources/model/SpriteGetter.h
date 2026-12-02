@@ -19,6 +19,12 @@ extern "C" {
 int LIBMATTI_MC_SpriteGetter_SpriteRect(const LIBMATTI_MC_TextureAtlas *atlas, const char *textureId,
                                         float uvRect[4]);
 
+// Java: the sprite's alpha determines the chunk layer: a model whose texture
+    // has any non-opaque pixel must render through CUTOUT (grass side overlay,
+    // leaves, glass, torches) instead of the opaque SOLID pass.
+int LIBMATTI_MC_SpriteGetter_SpriteHasTransparency(const LIBMATTI_MC_TextureAtlas *atlas,
+                                                   const char *textureId);
+
 #ifdef __cplusplus
 }
 #endif

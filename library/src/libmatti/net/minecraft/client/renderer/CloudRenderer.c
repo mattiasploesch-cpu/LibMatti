@@ -60,6 +60,13 @@ struct LIBMATTI_MC_CloudRenderer
     unsigned int cloudTexture;
 // Java: private int quadCount (the port counts triangles)
     int triangleCount;
+
+// CPU-side state for backends that build their own buffers (Vulkan): the
+    // world anchor render() folds into the origin uniform, the mesh revision
+    // and a flag for the lazily uploaded GL VBO.
+    float lastOrigin[3];
+    int revision;
+    int glMeshDirty;
 };
 
 
@@ -127,6 +134,9 @@ static unsigned int *generate_cloud_image(int *outW, int *outH)
             }
         }
     }
+    // The old deterministic cluster over the tile seam turned the entire
+    // spawn sky into one solid sheet with triangular gaps. The 48 seeded
+    // blobs are the cloud field; the spawn sees whatever the seed provides.
     *outW = size;
     *outH = size;
     return image;
@@ -210,7 +220,7 @@ static const FaceQuad face_quads[6] = {
 // Java: encodeFace appends the packed cell bytes; the port appends the
 // expanded quad as two triangles (the sequential quad buffer's expansion).
 static void append_face(LIBMATTI_MC_CloudRenderer *renderer, int relCellX, int relCellZ,
-                        int direction, int flags)
+                        int direction, int flags, float u, float v)
 {
     (void) flags;
     if (renderer->meshVertexCount + 6 > renderer->meshCapacity)
@@ -230,8 +240,10 @@ static void append_face(LIBMATTI_MC_CloudRenderer *renderer, int relCellX, int r
 
 
 
-    const float uvs[4][2] = {{0.0f, 0.0f}, {0.75f, 0.0f}, {0.75f, 0.25f}, {0.0f, 0.25f}};
-    static const int triangleOrder[6] = {0, 1, 2, 2, 1, 3};
+    // Every cell samples its own texel of the 256x256 cloud texture. The old
+    // fixed 0.75x0.25 rect repeated a large texture region in every 12-block
+    // cell, which tiled the cloud image into the visible speckle field.
+    static const int triangleOrder[6] = {0, 1, 2, 2, 3, 0};
     float *base = renderer->meshVertices + renderer->meshVertexCount * 5;
     for (int t = 0; t < 6; t++)
     {
@@ -239,46 +251,48 @@ static void append_face(LIBMATTI_MC_CloudRenderer *renderer, int relCellX, int r
         base[t * 5 + 0] = originX + quad->corners[i][0];
         base[t * 5 + 1] = quad->corners[i][1];
         base[t * 5 + 2] = originZ + quad->corners[i][2];
-        base[t * 5 + 3] = uvs[i][0];
-        base[t * 5 + 4] = uvs[i][1];
+        base[t * 5 + 3] = u;
+        base[t * 5 + 4] = v;
     }
     renderer->meshVertexCount += 6;
 }
 
 // Java: private void buildFlatCell(ByteBuffer, int, int) - the top face only
 // (a DOWN-direction quad at y = 4 with the top color flag).
-static void build_flat_cell(LIBMATTI_MC_CloudRenderer *renderer, int relCellX, int relCellZ)
+static void build_flat_cell(LIBMATTI_MC_CloudRenderer *renderer, int relCellX, int relCellZ,
+                            float u, float v)
 {
-    append_face(renderer, relCellX, relCellZ, 1, FLAG_USE_TOP_COLOR);
+    append_face(renderer, relCellX, relCellZ, 1, FLAG_USE_TOP_COLOR, u, v);
 }
 
 // Java: private void buildExtrudedCell(RelativeCameraPos, ByteBuffer, int, int, long)
 static void build_extruded_cell(LIBMATTI_MC_CloudRenderer *renderer,
                                 LIBMATTI_MC_Cloud_RelativeCameraPos relativePos,
-                                int relCellX, int relCellZ, unsigned long cell)
+                                int relCellX, int relCellZ, unsigned long cell,
+                                float u, float v)
 {
     if (relativePos != LIBMATTI_MC_Cloud_BELOW_CLOUDS)
-        append_face(renderer, relCellX, relCellZ, 1, 0);
+        append_face(renderer, relCellX, relCellZ, 1, 0, u, v);
 
     if (relativePos != LIBMATTI_MC_Cloud_ABOVE_CLOUDS)
-        append_face(renderer, relCellX, relCellZ, 0, 0);
+        append_face(renderer, relCellX, relCellZ, 0, 0, u, v);
 
     if (is_north_empty(cell) && relCellZ > 0)
-        append_face(renderer, relCellX, relCellZ, 2, 0);
+        append_face(renderer, relCellX, relCellZ, 2, 0, u, v);
 
     if (is_south_empty(cell) && relCellZ < 0)
-        append_face(renderer, relCellX, relCellZ, 3, 0);
+        append_face(renderer, relCellX, relCellZ, 3, 0, u, v);
 
     if (is_west_empty(cell) && relCellX > 0)
-        append_face(renderer, relCellX, relCellZ, 4, 0);
+        append_face(renderer, relCellX, relCellZ, 4, 0, u, v);
 
     if (is_east_empty(cell) && relCellX < 0)
-        append_face(renderer, relCellX, relCellZ, 5, 0);// EAST
+        append_face(renderer, relCellX, relCellZ, 5, 0, u, v);// EAST
     // Java: boolean flag = abs(x) <= 1 && abs(z) <= 1 - the inside faces.
     if (relCellX >= -1 && relCellX <= 1 && relCellZ >= -1 && relCellZ <= 1)
     {
         for (int direction = 0; direction < 6; direction++)
-            append_face(renderer, relCellX, relCellZ, direction, FLAG_INSIDE_FACE);
+            append_face(renderer, relCellX, relCellZ, direction, FLAG_INSIDE_FACE, u, v);
     }
 }
 
@@ -299,10 +313,13 @@ static void try_build_cell(LIBMATTI_MC_CloudRenderer *renderer,
     unsigned long cell = renderer->texture.cells[tx + ty * renderer->texture.width];
     if (cell == 0UL)
         return;
+    // The cell's own texel, sampled at its centre.
+    float u = ((float) tx + 0.5f) / (float) renderer->texture.width;
+    float v = ((float) ty + 0.5f) / (float) renderer->texture.height;
     if (fancy)
-        build_extruded_cell(renderer, relativePos, relX, relZ, cell);
+        build_extruded_cell(renderer, relativePos, relX, relZ, cell, u, v);
     else
-        build_flat_cell(renderer, relX, relZ);
+        build_flat_cell(renderer, relX, relZ, u, v);
 }
 
 // Java: private void buildMesh(RelativeCameraPos, ByteBuffer, int cellX,
@@ -485,24 +502,22 @@ void LIBMATTI_MC_CloudRenderer_Free(LIBMATTI_MC_CloudRenderer *renderer)
 
 void LIBMATTI_MC_CloudRenderer_MarkForRebuild(LIBMATTI_MC_CloudRenderer *renderer)
 {
-    renderer->needsRebuild = 1;
+    if (renderer != NULL)
+        renderer->needsRebuild = 1;
 }
 
-// Java: public void render(int cloudColor, CloudStatus, float cloudHeight,
-// Vec3 cameraPos, long gameTime, float partialTick)
-void LIBMATTI_MC_CloudRenderer_Render(LIBMATTI_MC_CloudRenderer *renderer,
+// The cell selection + CPU mesh rebuild from render(), split out so the Vulkan
+// backend can drive the clouds without a current GL context. Returns 0 when the
+// clouds are off; the mesh is valid when triangleCount > 0.
+int LIBMATTI_MC_CloudRenderer_Prepare(LIBMATTI_MC_CloudRenderer *renderer,
                                       LIBMATTI_MC_CloudStatus status,
-                                      float cloudColorR, float cloudColorG, float cloudColorB,
-                                      float cloudColorA,
                                       float cloudHeight,
                                       double camX, double camY, double camZ,
                                       long gameTime, float partialTick,
-                                      const LIBMATTI_JOML_Matrix4f *view,
-                                      const LIBMATTI_JOML_Matrix4f *projection,
                                       int cloudRangeCells)
 {
     if (renderer == NULL || status == LIBMATTI_MC_CloudStatus_OFF)
-        return;
+        return 0;
 // Java: int i = options.cloudRange().get() * 16; int j = ceil(i / 12f)
     int cells = cloudRangeCells > 0 ? cloudRangeCells : 12;
     int fancy = status == LIBMATTI_MC_CloudStatus_FANCY;
@@ -544,20 +559,102 @@ void LIBMATTI_MC_CloudRenderer_Render(LIBMATTI_MC_CloudRenderer *renderer,
         renderer->prevRelativeCameraPos = relativePos;
         renderer->prevType = status;
         build_mesh(renderer, relativePos, cellX, cellZ, fancy, cells);
-        if (renderer->meshVbo == 0)
-        {
-            unsigned int vbos[1];
-            LIBMATTI_GL_glGenBuffers(1, vbos);
-            renderer->meshVbo = vbos[0];
-        }
-        if (renderer->meshVbo != 0 && renderer->meshVertexCount > 0)
-        {
-            LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, renderer->meshVbo);
-            LIBMATTI_GL_glBufferData(LIBMATTI_GL_GL_ARRAY_BUFFER,
-                                     sizeof(float) * 5 * (size_t) renderer->meshVertexCount,
-                                     renderer->meshVertices, LIBMATTI_GL_GL_DYNAMIC_DRAW);
-            LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, 0);
-        }
+        renderer->glMeshDirty = 1;
+        renderer->revision++;
+    }
+
+// Java: the origin uniform folds the camera and the cell fraction together.
+    // originY is camY + (cloudHeight - camY) = cloudHeight.
+    renderer->lastOrigin[0] = (float) camX - f3;
+    renderer->lastOrigin[1] = cloudHeight;
+    renderer->lastOrigin[2] = (float) camZ - f4;
+    return 1;
+}
+
+const float *LIBMATTI_MC_CloudRenderer_GetMesh(const LIBMATTI_MC_CloudRenderer *renderer,
+                                               int *vertexCount)
+{
+    if (renderer == NULL || renderer->meshVertices == NULL)
+    {
+        if (vertexCount != NULL)
+            *vertexCount = 0;
+        return NULL;
+    }
+    if (vertexCount != NULL)
+        *vertexCount = renderer->meshVertexCount;
+    return renderer->meshVertices;
+}
+
+int LIBMATTI_MC_CloudRenderer_GetRevision(const LIBMATTI_MC_CloudRenderer *renderer)
+{
+    return renderer != NULL ? renderer->revision : 0;
+}
+
+void LIBMATTI_MC_CloudRenderer_GetOrigin(const LIBMATTI_MC_CloudRenderer *renderer, float origin[3])
+{
+    if (renderer == NULL || origin == NULL)
+        return;
+    origin[0] = renderer->lastOrigin[0];
+    origin[1] = renderer->lastOrigin[1];
+    origin[2] = renderer->lastOrigin[2];
+}
+
+unsigned char *LIBMATTI_MC_CloudRenderer_CreateTextureRGBA(const LIBMATTI_MC_CloudRenderer *renderer,
+                                                           int *width, int *height)
+{
+    if (renderer == NULL || renderer->texture.cells == NULL || renderer->texture.width <= 0
+        || renderer->texture.height <= 0)
+        return NULL;
+    size_t count = (size_t) renderer->texture.width * (size_t) renderer->texture.height;
+    unsigned char *pixels = malloc(count * 4);
+    if (pixels == NULL)
+        return NULL;
+    for (size_t i = 0; i < count; i++)
+    {
+        unsigned int argb = (unsigned int) (renderer->texture.cells[i] >> 4);
+        pixels[i * 4 + 0] = (unsigned char) ((argb >> 16) & 0xFFu);
+        pixels[i * 4 + 1] = (unsigned char) ((argb >> 8) & 0xFFu);
+        pixels[i * 4 + 2] = (unsigned char) (argb & 0xFFu);
+        pixels[i * 4 + 3] = (unsigned char) ((argb >> 24) & 0xFFu);
+    }
+    if (width != NULL)
+        *width = renderer->texture.width;
+    if (height != NULL)
+        *height = renderer->texture.height;
+    return pixels;
+}
+
+// Java: public void render(int cloudColor, CloudStatus, float cloudHeight,
+// Vec3 cameraPos, long gameTime, float partialTick)
+void LIBMATTI_MC_CloudRenderer_Render(LIBMATTI_MC_CloudRenderer *renderer,
+                                      LIBMATTI_MC_CloudStatus status,
+                                      float cloudColorR, float cloudColorG, float cloudColorB,
+                                      float cloudColorA,
+                                      float cloudHeight,
+                                      double camX, double camY, double camZ,
+                                      long gameTime, float partialTick,
+                                      const LIBMATTI_JOML_Matrix4f *view,
+                                      const LIBMATTI_JOML_Matrix4f *projection,
+                                      int cloudRangeCells)
+{
+    if (!LIBMATTI_MC_CloudRenderer_Prepare(renderer, status, cloudHeight, camX, camY, camZ,
+                                           gameTime, partialTick, cloudRangeCells))
+        return;
+
+    if (renderer->meshVbo == 0)
+    {
+        unsigned int vbos[1];
+        LIBMATTI_GL_glGenBuffers(1, vbos);
+        renderer->meshVbo = vbos[0];
+    }
+    if (renderer->meshVbo != 0 && renderer->glMeshDirty && renderer->meshVertexCount > 0)
+    {
+        LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, renderer->meshVbo);
+        LIBMATTI_GL_glBufferData(LIBMATTI_GL_GL_ARRAY_BUFFER,
+                                 sizeof(float) * 5 * (size_t) renderer->meshVertexCount,
+                                 renderer->meshVertices, LIBMATTI_GL_GL_DYNAMIC_DRAW);
+        LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, 0);
+        renderer->glMeshDirty = 0;
     }
 
     if (renderer->triangleCount == 0 || renderer->meshVbo == 0)
@@ -575,9 +672,9 @@ void LIBMATTI_MC_CloudRenderer_Render(LIBMATTI_MC_CloudRenderer *renderer,
 
 
 
-    float originX = (float) camX - f3;
-    float originY = (float) camY + f;
-    float originZ = (float) camZ - f4;
+    float originX = renderer->lastOrigin[0];
+    float originY = renderer->lastOrigin[1];
+    float originZ = renderer->lastOrigin[2];
 
     LIBMATTI_JOML_Matrix4f mvp;
     LIBMATTI_JOML_Matrix4f_Mul(projection, view, &mvp);

@@ -26,10 +26,18 @@ extern "C"
 
 typedef enum LIBMATTI_UI_Screen
 {
+    // SCREEN_WORLD is also the launch sentinel the Rust window watches for:
+    // it closes the menu window and calls Minecraft_RunWorld.
     LIBMATTI_UI_SCREEN_TITLE = 0,
     LIBMATTI_UI_SCREEN_OPTIONS,
     LIBMATTI_UI_SCREEN_PAUSE,
-    LIBMATTI_UI_SCREEN_WORLD
+    LIBMATTI_UI_SCREEN_WORLD,
+    LIBMATTI_UI_SCREEN_SELECT_WORLD,
+    LIBMATTI_UI_SCREEN_CREATE_WORLD,
+    LIBMATTI_UI_SCREEN_CONFIRM_DELETE,
+    // Appended so the numeric values above stay stable (the Rust window watches
+    // LIBMATTI_UI_SCREEN_WORLD == 3 as the world-launch sentinel).
+    LIBMATTI_UI_SCREEN_MODS
 } LIBMATTI_UI_Screen;
 
 
@@ -40,6 +48,10 @@ int LIBMATTI_UI_GuiWidth(void);
 int LIBMATTI_UI_GuiHeight(void);
 
 
+
+// Loads the GUI textures ahead of the first frame (the window creation path
+// calls this so the title/menu does not stall on PNG decoding).
+void LIBMATTI_UI_PreloadAssets(void);
 
 void LIBMATTI_UI_MainWindow_Reset(void);
 void LIBMATTI_UI_MainWindow_SetScreen(LIBMATTI_UI_Screen screen);
@@ -57,6 +69,12 @@ void LIBMATTI_UI_MainWindow_Draw(double time);
 
 
 int LIBMATTI_UI_MainWindow_TakeRestart(char *selection, int selection_size, int *fullscreen);
+
+// The world the Select World / Create New World flow picked. Returns 0 when
+// the screen is not the world launch sentinel (for example --ui-screen world).
+int LIBMATTI_UI_MainWindow_TakeWorldLaunch(char *name, int name_size, int *game_mode,
+                                           int *difficulty, int *cheats, int *world_type,
+                                           long long *seed);
 
 
 

@@ -54,8 +54,12 @@ int LIBMATTI_MC_ModelBaker_Bake(const LIBMATTI_MC_BlockModel *model, LIBMATTI_MC
 
 // Java: SpriteGetter.resolveSlot - resolve "#ref" chains first.
             char *textureId = LIBMATTI_MC_BlockModel_ResolveTexture(model, face->texture);
+// Abstract parent models (block/cube, block/button, ...) intentionally leave
+            // their slots to the child model. When such a template is scanned on
+            // its own the missing-sprite fallback keeps it resident instead of
+            // dropping it from the model registry.
             if (textureId == NULL)
-                return 0;// Java: the missing-sprite throw.
+                textureId = strdup("minecraft:missingno");
             float uvRect[4];
             int resolved = resolver(userdata, textureId, uvRect);
             free(textureId);

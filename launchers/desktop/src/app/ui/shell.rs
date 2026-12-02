@@ -61,6 +61,8 @@ fn shortcuts(app: &mut LauncherApp, ctx: &egui::Context) {
             jump_to(app, Tab::Settings);
         } else if pressed(egui::Key::L) {
             jump_to(app, Tab::Library);
+        } else if pressed(egui::Key::B) {
+            jump_to(app, Tab::Browse);
         } else if pressed(egui::Key::M) {
             jump_to(app, Tab::Mods);
         } else if pressed(egui::Key::N) {
@@ -71,7 +73,7 @@ fn shortcuts(app: &mut LauncherApp, ctx: &egui::Context) {
             refresh_active(app);
         } else if pressed(egui::Key::F) {
             app.ui.focus_search = true;
-            if !matches!(app.tab, Tab::Library | Tab::Mods | Tab::Servers) {
+            if !matches!(app.tab, Tab::Library | Tab::Browse | Tab::Mods | Tab::Servers) {
                 jump_to(app, Tab::Library);
             }
         } else if pressed(egui::Key::Q) {
@@ -114,6 +116,7 @@ fn jump_to(app: &mut LauncherApp, tab: Tab) {
 fn refresh_active(app: &mut LauncherApp) {
     match app.tab {
         Tab::Library | Tab::Downloads => app.refresh_game_versions(),
+        Tab::Browse => app.refresh_resources(),
         Tab::Mods => app.refresh_catalog(),
         Tab::Logs => app.refresh_profile_views(),
         _ => app.refresh_profile_views(),
@@ -189,6 +192,27 @@ fn top_bar(app: &mut LauncherApp, ctx: &egui::Context) {
                     if icons::button(ui, Icon::Keyboard, 32.0, false, &theme).clicked() {
                         app.ui.shortcuts_open = true;
                     }
+                    let state_color = if app.resources.ready() {
+                        theme.success
+                    } else if app.resources.state == crate::launcher_c::PRECLIENT_FAILED {
+                        theme.error
+                    } else {
+                        theme.warning
+                    };
+                    let preclient = ui.add(
+                        egui::Button::new(
+                            RichText::new(app.resources.state_label())
+                                .font(theme.micro())
+                                .color(state_color),
+                        )
+                        .frame(false),
+                    );
+                    if preclient
+                        .on_hover_text(&app.resource_status)
+                        .clicked()
+                    {
+                        jump_to(app, Tab::Browse);
+                    }
                 });
             });
         });
@@ -231,7 +255,7 @@ fn navigation(app: &mut LauncherApp, ctx: &egui::Context) {
                 });
             });
             ui.add_space(20.0);
-            nav_section(ui, app, &theme, "WORKSPACE", &[Tab::Home, Tab::Library, Tab::Profiles, Tab::Mods, Tab::Studio]);
+            nav_section(ui, app, &theme, "WORKSPACE", &[Tab::Home, Tab::Library, Tab::Browse, Tab::Profiles, Tab::Mods, Tab::Studio]);
             ui.add_space(12.0);
             nav_section(ui, app, &theme, "COMMUNITY", &[Tab::Servers, Tab::Accounts, Tab::Cosmetics, Tab::News]);
             ui.add_space(12.0);
@@ -366,6 +390,7 @@ fn icon_for(tab: Tab) -> Icon {
     match tab {
         Tab::Home => Icon::Home,
         Tab::Library => Icon::Grid,
+        Tab::Browse => Icon::Box,
         Tab::Profiles => Icon::Play,
         Tab::Mods => Icon::Layers,
         Tab::Studio => Icon::Wrench,
@@ -446,15 +471,32 @@ fn status_bar(app: &mut LauncherApp, ctx: &egui::Context) {
                         RichText::new(format!("channel {}", app.store.settings.channel))
                             .font(theme.micro())
                             .color(theme.faint),
+                    );                    ui.label(
+                        RichText::new(format!("{} builds", app.game_versions.len()))
+                            .font(theme.micro())
+                            .color(theme.faint),
                     );
-                    ui.label(
-                        RichText::new(format!(
-                            "{} builds",
-                            app.game_versions.len()
-                        ))
-                        .font(theme.micro())
-                        .color(theme.faint),
+                    let state_color = if app.resources.ready() {
+                        theme.success
+                    } else if app.resources.state == crate::launcher_c::PRECLIENT_FAILED {
+                        theme.error
+                    } else {
+                        theme.warning
+                    };
+                    let response = ui.add(
+                        egui::Button::new(
+                            RichText::new(app.resources.state_label())
+                                .font(theme.micro())
+                                .color(state_color),
+                        )
+                        .frame(false),
                     );
+                    if response
+                        .on_hover_text(&app.resource_status)
+                        .clicked()
+                    {
+                        jump_to(app, Tab::Browse);
+                    }
                 });
             });
         });
@@ -568,6 +610,7 @@ fn command_items(_app: &LauncherApp) -> Vec<CommandItem> {
             action: match tab {
                 Tab::Home => |app| app.tab = Tab::Home,
                 Tab::Library => |app| app.tab = Tab::Library,
+                Tab::Browse => |app| app.tab = Tab::Browse,
                 Tab::Profiles => |app| app.tab = Tab::Profiles,
                 Tab::Mods => |app| app.tab = Tab::Mods,
                 Tab::Studio => |app| app.tab = Tab::Studio,

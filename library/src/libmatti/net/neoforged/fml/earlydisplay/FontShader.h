@@ -9,7 +9,10 @@
 #ifndef MATTICRAFT_FML_EARLYDISPLAY_FONTSHADER_H
 #define MATTICRAFT_FML_EARLYDISPLAY_FONTSHADER_H
 
-// Java: gui.vert - screen-space positions scaled by the screenSize uniform
+// Java: gui.vert - screen-space positions scaled by the screenSize uniform.
+// The early-display layout and stbtt's glyph boxes use a top-left origin; the
+// default GL clip space is bottom-left, so flip Y here instead of flipping
+// every call site.
 #define MATTI_FML_FONT_VERT \
     "#version 150 core\n" \
     "\n" \
@@ -23,7 +26,8 @@
     "void main() {\n" \
     "    fTex = uv;\n" \
     "    fColour = color;\n" \
-    "    gl_Position = vec4((position / screenSize) * 2 - 1, 0.0, 1.0);\n" \
+    "    vec2 normalized = position / screenSize;\n" \
+    "    gl_Position = vec4(normalized.x * 2.0 - 1.0, 1.0 - normalized.y * 2.0, 0.0, 1.0);\n" \
     "}\n"
 
 // Java: gui_font.frag - the glyph texture's red channel tints the vertex colour

@@ -505,11 +505,15 @@ static void initialize(void)
     TYPES[7].factory = base_factory;
     TYPES[7].validBlocks = validBlocks_SIGN;
     TYPES[7].validBlockCount = 24;
+    // Register Sign renderer
+    LIBMATTI_MC_BlockEntityRenderers_RegisterProvider(LIBMATTI_MC_BlockEntityType_SIGN(), NULL);
     fill_valid_blocks_HANGING_SIGN(validBlocks_HANGING_SIGN, 24);
     TYPES[8].id = "hanging_sign";
     TYPES[8].factory = base_factory;
     TYPES[8].validBlocks = validBlocks_HANGING_SIGN;
     TYPES[8].validBlockCount = 24;
+    // Register DecoratedPot renderer
+    LIBMATTI_MC_BlockEntityRenderers_RegisterProvider(LIBMATTI_MC_BlockEntityType_DECORATED_POT(), NULL);
     fill_valid_blocks_MOB_SPAWNER(validBlocks_MOB_SPAWNER, 1);
     TYPES[9].id = "mob_spawner";
     TYPES[9].factory = base_factory;

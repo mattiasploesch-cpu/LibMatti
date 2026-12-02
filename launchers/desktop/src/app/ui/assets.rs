@@ -1,6 +1,8 @@
 use eframe::egui;
 use egui::{ColorImage, Context, TextureHandle, TextureOptions};
 
+use crate::launcher_c;
+
 pub fn background(ctx: &Context) -> Option<TextureHandle> {
     decode(
         ctx,
@@ -25,10 +27,19 @@ fn decode(
     bytes: &[u8],
     options: TextureOptions,
 ) -> Option<TextureHandle> {
-    let image = image::load_from_memory(bytes).ok()?.to_rgba8();
-    let size = [image.width() as usize, image.height() as usize];
-    let color = ColorImage::from_rgba_unmultiplied(size, image.as_raw());
-    Some(ctx.load_texture(name, color, options))
+    let texture = launcher_c::load_texture_memory(name, bytes)?;
+    Some(from_texture(ctx, name, texture, options))
+}
+
+pub fn from_texture(
+    ctx: &Context,
+    name: &str,
+    texture: launcher_c::TextureData,
+    options: TextureOptions,
+) -> TextureHandle {
+    let size = [texture.width as usize, texture.height as usize];
+    let color = ColorImage::from_rgba_unmultiplied(size, &texture.rgba);
+    ctx.load_texture(name, color, options)
 }
 
 pub fn paint_background(

@@ -5,7 +5,10 @@
 #include <time.h>
 
 // Java: private static final long multiplier = 0x5DEECE66DL
-#define MULTIPLIER 0x5DEECE66ULL
+// The trailing D is part of the constant: with 0x5DEECE66 the multiplier is
+// even, so the 48-bit state loses its seed after ~48 draws and every seed
+// converges on the same stream (all worldgen noise came out identical).
+#define MULTIPLIER 0x5DEECE66DULL
 // Java: private static final long addend = 0xBL
 #define ADDEND 0xBULL
 // Java: private static final long mask = (1L << 48) - 1

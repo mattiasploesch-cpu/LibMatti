@@ -46,6 +46,7 @@ endfunction()
 add_subdirectory(library)
 
 if(NOT MATTI_MOBILE_ONLY)
+add_subdirectory(relink)
 add_subdirectory(client)
 add_subdirectory(vulkan_client)
 
@@ -69,7 +70,7 @@ if(UNIX AND NOT APPLE)
     # One target for everything: building "matticraft" builds the library, the
     # game, every test harness with its fixture mods and the mods project. Running
     # it executes the selftest phase (every harness) and then the launcher.
-    add_dependencies(matticraft build_mods
+    add_dependencies(matticraft build_mods relink
             test_modscan test_soscan test_mixinfacade test_m4proof)
 endif()
 
@@ -161,7 +162,7 @@ if(CMAKE_INSTALL_LIBDIR MATCHES "lib64")
 endif()
 # Keep the documentation path identical to the package recipes.
 set(CMAKE_INSTALL_DOCDIR "share/doc/matticraft")
-install(TARGETS matticraft runClient vulkanClient vulkancraft
+install(TARGETS matticraft runClient vulkanClient vulkancraft relink
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(TARGETS matti_shared
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

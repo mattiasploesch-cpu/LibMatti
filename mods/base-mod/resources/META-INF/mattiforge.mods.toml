@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="basemod"
+version="1.0"
+displayName="Base Mod"
+description="Minimal MattiForge mod with one block and one BlockItem."

@@ -1,5 +1,6 @@
 #include "libmatti/matti/ui/bridge.h"
 
+#include "libmatti/matti/ui/menu.h"
 #include "libmatti/matti/ui/texture.h"
 #include "libmatti/matti/Platform.h"
 
@@ -172,8 +173,86 @@ static const UiGlyph *font_glyph(const UiFontSize *size, int codepoint)
     return &size->glyphs[codepoint - UI_FONT_FIRST_CODEPOINT];
 }
 
+// Java: FontSet/ascii.png - 16x16 cells of 8x8 pixels. This is the real
+// vanilla bitmap font; Monocraft stays as the fallback when the jar/asset
+// pack is unavailable.
+static LIBMATTI_UI_Texture *bitmap_font_texture;
+static int bitmap_font_tried;
+static int bitmap_font_advances[UI_FONT_GLYPH_COUNT];
+static int bitmap_font_advances_ready;
+
+// Java: BitmapProvider.Glyph.getAdvance(). Vanilla does not use a fixed 8 px
+// cell step: the advance is the rightmost non-transparent column plus the one
+// pixel inter-character gap. A space has no pixels and advances 4 px. This is
+// why the old fixed-cell renderer put visibly too much space between letters.
+static void bitmap_font_build_advances(const LIBMATTI_UI_Texture *texture)
+{
+    if (bitmap_font_advances_ready || texture == NULL || texture->pixels == NULL)
+        return;
+    int cell_width = texture->width / 16;
+    int cell_height = texture->height / 16;
+    if (cell_width <= 0 || cell_height <= 0)
+        return;
+    for (int i = 0; i < UI_FONT_GLYPH_COUNT; i++)
+    {
+        int codepoint = UI_FONT_FIRST_CODEPOINT + i;
+        int source_x = (codepoint % 16) * cell_width;
+        int source_y = (codepoint / 16) * cell_height;
+        int last = -1;
+        for (int column = 0; column < cell_width; column++)
+        {
+            for (int row = 0; row < cell_height; row++)
+            {
+                uint32_t texel = texture->pixels[(source_y + row) * texture->width
+                                                 + source_x + column];
+                if ((texel >> 24) != 0)
+                {
+                    last = column;
+                    break;
+                }
+            }
+        }
+        bitmap_font_advances[i] = last >= 0 ? last + 2 : 4;
+    }
+    bitmap_font_advances_ready = 1;
+}
+
+static const LIBMATTI_UI_Texture *bitmap_font(void)
+{
+    if (!bitmap_font_tried)
+    {
+        bitmap_font_tried = 1;
+        bitmap_font_texture = LIBMATTI_UI_Texture_Load("font/ascii.png");
+    }
+    if (bitmap_font_texture == NULL || bitmap_font_texture->pixels == NULL
+        || bitmap_font_texture->width < 16 || bitmap_font_texture->height < 16)
+        return NULL;
+    bitmap_font_build_advances(bitmap_font_texture);
+    return bitmap_font_texture;
+}
+
+static int bitmap_advance(int codepoint)
+{
+    if (codepoint < UI_FONT_FIRST_CODEPOINT || codepoint > UI_FONT_LAST_CODEPOINT)
+        return 4;
+    return bitmap_font_advances[codepoint - UI_FONT_FIRST_CODEPOINT];
+}
+
+static int bitmap_cell_width(const LIBMATTI_UI_Texture *texture)
+{
+    return texture->width / 16;
+}
+
+static int bitmap_cell_height(const LIBMATTI_UI_Texture *texture)
+{
+    return texture->height / 16;
+}
+
 int LIBMATTI_UI_TextHeight(int scale)
 {
+    const LIBMATTI_UI_Texture *bitmap = bitmap_font();
+    if (bitmap != NULL)
+        return bitmap_cell_height(bitmap) * (scale < 1 ? 1 : scale);
     const UiFontSize *size = font_size(scale);
     if (size == NULL)
         return UI_FONT_PIXEL_HEIGHT * (scale < 1 ? 1 : scale);
@@ -182,8 +261,25 @@ int LIBMATTI_UI_TextHeight(int scale)
 
 int LIBMATTI_UI_TextWidth(const char *text, int scale)
 {
+    if (text == NULL)
+        return 0;
+    if (scale < 1)
+        scale = 1;
+    const LIBMATTI_UI_Texture *bitmap = bitmap_font();
+    if (bitmap != NULL)
+    {
+        int total = 0;
+        for (const unsigned char *cursor = (const unsigned char *) text; *cursor != '\0'; cursor++)
+        {
+            if (*cursor == '\n')
+                continue;
+            total += bitmap_advance(*cursor) * scale;
+        }
+        return total;
+    }
+
     const UiFontSize *size = font_size(scale);
-    if (text == NULL || size == NULL)
+    if (size == NULL)
         return 0;
 
     int width_total = 0;
@@ -199,38 +295,132 @@ int LIBMATTI_UI_TextWidth(const char *text, int scale)
 
 
 
-static void blend_pixel(int x, int y, uint32_t argb, unsigned int coverage)
-{
-    if (renderer == NULL || x < 0 || y < 0 || x >= width || y >= height)
-        return;
-    unsigned int alpha = coverage * ((argb >> 24) & 0xFFu) / 255u;
-    if (alpha == 0)
-        return;
-    if (alpha >= 255)
-    {
-        LIBMATTI_Render_DrawPixel(renderer, x, y, argb | 0xFF000000u);
-        return;
-    }
+// ---------------------------------------------------------------------------
+// Software compositing
+// ---------------------------------------------------------------------------
+// The menu is a software renderer: every glyph, widget and background pixel
+// lands in the CPU framebuffer. The old path called DrawPixel/GetPixel per
+// sample and divided by 255 per channel, which dominated the frame time on
+// larger windows. These helpers fetch the framebuffer once and blend inline
+// with a reciprocal approximation of /255.
 
-    uint32_t destination = LIBMATTI_Render_GetPixel(renderer, x, y);
-    unsigned int inverse = 255u - alpha;
-    unsigned int red = (((argb >> 16) & 0xFFu) * alpha + ((destination >> 16) & 0xFFu) * inverse) / 255u;
-    unsigned int green = (((argb >> 8) & 0xFFu) * alpha + ((destination >> 8) & 0xFFu) * inverse) / 255u;
-    unsigned int blue = ((argb & 0xFFu) * alpha + (destination & 0xFFu) * inverse) / 255u;
-    LIBMATTI_Render_DrawPixel(renderer, x, y, 0xFF000000u | red << 16 | green << 8 | blue);
+static uint32_t *ui_pixels(int *out_width, int *out_height)
+{
+    if (renderer == NULL)
+        return NULL;
+    uint32_t *pixels = LIBMATTI_Render_GetPixelsMutable(renderer);
+    int frame_width = 0, frame_height = 0;
+    LIBMATTI_Render_GetSize(renderer, &frame_width, &frame_height);
+    if (pixels == NULL || frame_width <= 0 || frame_height <= 0)
+        return NULL;
+    if (out_width != NULL)
+        *out_width = frame_width;
+    if (out_height != NULL)
+        *out_height = frame_height;
+    return pixels;
 }
 
-void LIBMATTI_UI_DrawText(const char *text, int x, int y, uint32_t argb, int scale, int shadow)
+// Exact enough for 16-bit inputs: one shift and two adds instead of a
+// hardware division per colour channel.
+static inline unsigned div255(unsigned value)
+{
+    return (value + (value >> 8) + 1u) >> 8;
+}
+
+static inline uint32_t blend_argb(uint32_t destination, uint32_t source, unsigned alpha)
+{
+    unsigned inverse = 255u - alpha;
+    unsigned red = div255(((source >> 16) & 0xFFu) * alpha + ((destination >> 16) & 0xFFu) * inverse);
+    unsigned green = div255(((source >> 8) & 0xFFu) * alpha + ((destination >> 8) & 0xFFu) * inverse);
+    unsigned blue = div255((source & 0xFFu) * alpha + (destination & 0xFFu) * inverse);
+    return 0xFF000000u | red << 16 | green << 8 | blue;
+}
+
+static inline void blend_at(uint32_t *pixels, int frame_width, int frame_height, int x, int y,
+                            uint32_t argb, unsigned alpha)
+{
+    if (x < 0 || y < 0 || x >= frame_width || y >= frame_height || alpha == 0)
+        return;
+    uint32_t *destination = &pixels[(size_t) y * (size_t) frame_width + (size_t) x];
+    if (alpha >= 255u)
+        *destination = argb | 0xFF000000u;
+    else
+        *destination = blend_argb(*destination, argb, alpha);
+}
+
+void LIBMATTI_UI_DrawTextToBuffer(uint32_t *pixels, int frame_width, int frame_height,
+                                  const char *text, int x, int y, uint32_t argb, int scale,
+                                  int shadow)
 {
     const UiFontSize *size = font_size(scale);
-    if (renderer == NULL || text == NULL || size == NULL)
+    if (pixels == NULL || text == NULL || size == NULL)
         return;
     if (scale < 1) scale = 1;
+
+    const LIBMATTI_UI_Texture *bitmap = bitmap_font();
+    if (bitmap != NULL)
+    {
+        int cellWidth = bitmap_cell_width(bitmap);
+        int cellHeight = bitmap_cell_height(bitmap);
+        int advance = 0;
+        int lineHeight = (cellHeight + 1) * scale;
+        int originX = x;
+        int top = y;
+        unsigned textAlpha = (argb >> 24) & 0xFFu;
+        if (textAlpha == 0)
+            textAlpha = 255;
+        for (const unsigned char *cursor = (const unsigned char *) text; *cursor != '\0'; cursor++)
+        {
+            int codepoint = *cursor;
+            if (codepoint == '\n')
+            {
+                x = originX;
+                top += lineHeight;
+                continue;
+            }
+            advance = bitmap_advance(codepoint) * scale;
+            if (codepoint < 32 || codepoint > 126)
+            {
+                x += advance;
+                continue;
+            }
+            int sourceX = (codepoint % 16) * cellWidth;
+            int sourceY = (codepoint / 16) * cellHeight;
+            for (int row = 0; row < cellHeight; row++)
+            {
+                for (int column = 0; column < cellWidth; column++)
+                {
+                    uint32_t texel = bitmap->pixels[(sourceY + row) * bitmap->width
+                                                    + sourceX + column];
+                    unsigned coverage = texel >> 24;
+                    if (coverage < 32)
+                        continue;
+                    if (shadow)
+                    {
+                        for (int sy = 0; sy < scale; sy++)
+                            for (int sx = 0; sx < scale; sx++)
+                                blend_at(pixels, frame_width, frame_height,
+                                         x + column * scale + sx + scale,
+                                         top + row * scale + sy + scale, 0xFF3F3F3Fu,
+                                         div255(140u * textAlpha));
+                    }
+                    for (int sy = 0; sy < scale; sy++)
+                        for (int sx = 0; sx < scale; sx++)
+                            blend_at(pixels, frame_width, frame_height,
+                                     x + column * scale + sx, top + row * scale + sy, argb,
+                                     div255(coverage * textAlpha));
+                }
+            }
+            x += advance;
+        }
+        return;
+    }
 
     int origin_x = x;
     int baseline = y + size->ascent;
     int line_height = size->ascent - size->descent;
     int shadow_offset = scale > 0 ? scale : 1;
+    unsigned text_alpha = (argb >> 24) & 0xFFu;
 
     for (const unsigned char *cursor = (const unsigned char *) text; *cursor != '\0'; cursor++)
     {
@@ -252,20 +442,64 @@ void LIBMATTI_UI_DrawText(const char *text, int x, int y, uint32_t argb, int sca
             int glyph_y = baseline + glyph->y0;
             for (int row = 0; row < glyph->height; row++)
             {
+                const unsigned char *bitmap_row = glyph->bitmap + (size_t) row * (size_t) glyph->width;
                 for (int column = 0; column < glyph->width; column++)
                 {
-                    unsigned char coverage = glyph->bitmap[row * glyph->width + column];
-                    if (coverage == 0)
+                    unsigned char coverage = bitmap_row[column];
+                    // Vanilla's font is a crisp bitmap: hard-threshold the
+                    // antialiased TTF coverage instead of drawing thin greys.
+                    if (coverage < 96)
                         continue;
+                    coverage = 255;
                     if (shadow)
-                        blend_pixel(glyph_x + column + shadow_offset,
-                                    glyph_y + row + shadow_offset, 0xFF000000u, coverage / 2u);
-                    blend_pixel(glyph_x + column, glyph_y + row, argb, coverage);
+                        blend_at(pixels, frame_width, frame_height, glyph_x + column + shadow_offset,
+                                 glyph_y + row + shadow_offset, 0xFF000000u, coverage / 2u);
+                    blend_at(pixels, frame_width, frame_height, glyph_x + column, glyph_y + row, argb,
+                             div255((unsigned) coverage * text_alpha));
                 }
             }
         }
 
         x += glyph->advance;
+    }
+}
+
+void LIBMATTI_UI_DrawText(const char *text, int x, int y, uint32_t argb, int scale, int shadow)
+{
+    int frame_width = 0, frame_height = 0;
+    uint32_t *pixels = ui_pixels(&frame_width, &frame_height);
+    LIBMATTI_UI_DrawTextToBuffer(pixels, frame_width, frame_height, text, x, y, argb, scale,
+                                 shadow);
+}
+
+void LIBMATTI_UI_FillRectToBuffer(uint32_t *pixels, int frame_width, int frame_height, int x,
+                                  int y, int rect_width, int rect_height, uint32_t argb)
+{
+    if (pixels == NULL || rect_width <= 0 || rect_height <= 0)
+        return;
+    unsigned int alpha = (argb >> 24) & 0xFFu;
+    if (alpha == 0)
+        return;
+
+    long long x0 = x, y0 = y, x1 = (long long) x + rect_width, y1 = (long long) y + rect_height;
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > frame_width) x1 = frame_width;
+    if (y1 > frame_height) y1 = frame_height;
+    if (x0 >= x1 || y0 >= y1)
+        return;
+
+    uint32_t opaque = argb | 0xFF000000u;
+    for (long long row = y0; row < y1; row++)
+    {
+        uint32_t *line = pixels + (size_t) row * (size_t) frame_width;
+        for (long long column = x0; column < x1; column++)
+        {
+            if (alpha >= 255u)
+                line[column] = opaque;
+            else
+                line[column] = blend_argb(line[column], argb, alpha);
+        }
     }
 }
 
@@ -283,6 +517,11 @@ int LIBMATTI_UI_WindowOpen(const LIBMATTI_UI_WindowConfig *config)
 {
     LIBMATTI_UI_WindowClose();
     close_requested = 0;
+
+    // Decode the GUI sheets before the window exists: the first present then
+    // happens with the title screen already ready instead of after a stall on
+    // PNG decoding.
+    LIBMATTI_UI_PreloadAssets();
 
     LIBMATTI_RenderConfig render_config = LIBMATTI_Render_DefaultConfig();
     render_config.width = config != NULL && config->width > 0 ? config->width : render_config.width;
@@ -416,13 +655,49 @@ void LIBMATTI_UI_FillRect(int x, int y, int rect_width, int rect_height, uint32_
 
 void LIBMATTI_UI_FillRectBlend(int x, int y, int rect_width, int rect_height, uint32_t argb)
 {
-    if (renderer == NULL || rect_width <= 0 || rect_height <= 0)
+    int frame_width = 0, frame_height = 0;
+    uint32_t *pixels = ui_pixels(&frame_width, &frame_height);
+    if (pixels == NULL || rect_width <= 0 || rect_height <= 0)
         return;
     unsigned int alpha = (argb >> 24) & 0xFFu;
-    for (int row = 0; row < rect_height; row++)
+    if (alpha == 0)
+        return;
+
+    long long x0 = x, y0 = y, x1 = (long long) x + rect_width, y1 = (long long) y + rect_height;
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > frame_width) x1 = frame_width;
+    if (y1 > frame_height) y1 = frame_height;
+    if (x0 >= x1 || y0 >= y1)
+        return;
+
+    uint32_t opaque = argb | 0xFF000000u;
+    if (alpha >= 255u)
     {
-        for (int column = 0; column < rect_width; column++)
-            blend_pixel(x + column, y + row, argb | 0xFF000000u, alpha);
+        for (long long row = y0; row < y1; row++)
+        {
+            uint32_t *line = pixels + (size_t) row * (size_t) frame_width;
+            for (long long column = x0; column < x1; column++)
+                line[column] = opaque;
+        }
+        return;
+    }
+
+    unsigned int inverse = 255u - alpha;
+    unsigned int source_red = ((argb >> 16) & 0xFFu) * alpha;
+    unsigned int source_green = ((argb >> 8) & 0xFFu) * alpha;
+    unsigned int source_blue = (argb & 0xFFu) * alpha;
+    for (long long row = y0; row < y1; row++)
+    {
+        uint32_t *line = pixels + (size_t) row * (size_t) frame_width;
+        for (long long column = x0; column < x1; column++)
+        {
+            uint32_t destination = line[column];
+            unsigned int red = div255(source_red + ((destination >> 16) & 0xFFu) * inverse);
+            unsigned int green = div255(source_green + ((destination >> 8) & 0xFFu) * inverse);
+            unsigned int blue = div255(source_blue + (destination & 0xFFu) * inverse);
+            line[column] = 0xFF000000u | red << 16 | green << 8 | blue;
+        }
     }
 }
 
@@ -447,31 +722,71 @@ void LIBMATTI_UI_DrawTextureRegion(const LIBMATTI_UI_Texture *texture, int x, in
                                    int rect_height, int source_x, int source_y, int source_width,
                                    int source_height, uint32_t tint)
 {
-    if (renderer == NULL || texture == NULL || texture->pixels == NULL)
+    int frame_width = 0, frame_height = 0;
+    uint32_t *pixels = ui_pixels(&frame_width, &frame_height);
+    if (pixels == NULL || texture == NULL || texture->pixels == NULL)
         return;
     if (rect_width <= 0 || rect_height <= 0 || source_width <= 0 || source_height <= 0)
         return;
 
     unsigned int tint_alpha = (tint >> 24) & 0xFFu;
-    for (int row = 0; row < rect_height; row++)
+    if (tint_alpha == 0)
+        return;
+    int tint_white = tint_alpha >= 255u && (tint & 0x00FFFFFFu) == 0x00FFFFFFu;
+    unsigned int tint_red = (tint >> 16) & 0xFFu;
+    unsigned int tint_green = (tint >> 8) & 0xFFu;
+    unsigned int tint_blue = tint & 0xFFu;
+
+    // Clip once; the source mapping stays anchored to the unclipped rectangle
+    // so partial draws keep the atlas sprite aligned.
+    long long x0 = x, y0 = y, x1 = (long long) x + rect_width, y1 = (long long) y + rect_height;
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > frame_width) x1 = frame_width;
+    if (y1 > frame_height) y1 = frame_height;
+    if (x0 >= x1 || y0 >= y1)
+        return;
+
+    for (long long dest_y = y0; dest_y < y1; dest_y++)
     {
+        int row = (int) (dest_y - y);
         int sample_y = source_y + row * source_height / rect_height;
         if (sample_y < 0 || sample_y >= texture->height)
             continue;
-        for (int column = 0; column < rect_width; column++)
+        const uint32_t *source_row = texture->pixels + (size_t) sample_y * (size_t) texture->width;
+        uint32_t *dest_row = pixels + (size_t) dest_y * (size_t) frame_width;
+        for (long long dest_x = x0; dest_x < x1; dest_x++)
         {
+            int column = (int) (dest_x - x);
             int sample_x = source_x + column * source_width / rect_width;
             if (sample_x < 0 || sample_x >= texture->width)
                 continue;
 
-            uint32_t pixel = texture->pixels[sample_y * texture->width + sample_x];
-            unsigned int alpha = ((pixel >> 24) & 0xFFu) * tint_alpha / 255u;
+            uint32_t pixel = source_row[sample_x];
+            unsigned int alpha = ((pixel >> 24) & 0xFFu) * tint_alpha;
+            alpha = div255(alpha);
             if (alpha == 0)
                 continue;
-            unsigned int red = (((pixel >> 16) & 0xFFu) * ((tint >> 16) & 0xFFu)) / 255u;
-            unsigned int green = (((pixel >> 8) & 0xFFu) * ((tint >> 8) & 0xFFu)) / 255u;
-            unsigned int blue = ((pixel & 0xFFu) * (tint & 0xFFu)) / 255u;
-            blend_pixel(x + column, y + row, 0xFF000000u | red << 16 | green << 8 | blue, alpha);
+
+            unsigned int red, green, blue;
+            if (tint_white)
+            {
+                red = (pixel >> 16) & 0xFFu;
+                green = (pixel >> 8) & 0xFFu;
+                blue = pixel & 0xFFu;
+            }
+            else
+            {
+                red = div255(((pixel >> 16) & 0xFFu) * tint_red);
+                green = div255(((pixel >> 8) & 0xFFu) * tint_green);
+                blue = div255((pixel & 0xFFu) * tint_blue);
+            }
+
+            uint32_t color = 0xFF000000u | red << 16 | green << 8 | blue;
+            if (alpha >= 255u)
+                dest_row[dest_x] = color;
+            else
+                dest_row[dest_x] = blend_argb(dest_row[dest_x], color, alpha);
         }
     }
 }
@@ -482,6 +797,36 @@ void LIBMATTI_UI_DrawTexture(const LIBMATTI_UI_Texture *texture, int x, int y, i
         return;
     LIBMATTI_UI_DrawTextureRegion(texture, x, y, rect_width, rect_height, 0, 0, texture->width, texture->height,
                                   0xFFFFFFFFu);
+}
+
+void LIBMATTI_UI_DrawImage(const uint32_t *image, int image_width, int image_height)
+{
+    int frame_width = 0, frame_height = 0;
+    uint32_t *pixels = ui_pixels(&frame_width, &frame_height);
+    if (pixels == NULL || image == NULL || image_width <= 0 || image_height <= 0)
+        return;
+
+    if (image_width == frame_width && image_height == frame_height)
+    {
+        memcpy(pixels, image, (size_t) frame_width * (size_t) frame_height * sizeof(uint32_t));
+        return;
+    }
+
+    for (int y = 0; y < frame_height; y++)
+    {
+        int source_y = y * image_height / frame_height;
+        if (source_y >= image_height)
+            source_y = image_height - 1;
+        const uint32_t *source_row = image + (size_t) source_y * (size_t) image_width;
+        uint32_t *dest_row = pixels + (size_t) y * (size_t) frame_width;
+        for (int x = 0; x < frame_width; x++)
+        {
+            int source_x = x * image_width / frame_width;
+            if (source_x >= image_width)
+                source_x = image_width - 1;
+            dest_row[x] = source_row[source_x] | 0xFF000000u;
+        }
+    }
 }
 
 void LIBMATTI_UI_DrawTextureTiled(const LIBMATTI_UI_Texture *texture, int x, int y, int rect_width,

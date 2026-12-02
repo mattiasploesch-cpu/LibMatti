@@ -172,17 +172,18 @@ static LIBMATTI_UI_Texture *load_uncached(const char *name)
     return texture;
 }
 
-LIBMATTI_UI_Texture *LIBMATTI_UI_Texture_Load(const char *name)
+static LIBMATTI_UI_Texture *cache_lookup(const char *name)
 {
-    if (name == NULL || name[0] == '\0')
-        return NULL;
     for (size_t i = 0; i < cache_count; i++)
     {
         if (strcmp(cache[i].name, name) == 0)
             return cache[i].texture;
     }
+    return NULL;
+}
 
-    LIBMATTI_UI_Texture *texture = load_uncached(name);
+static LIBMATTI_UI_Texture *cache_store(const char *name, LIBMATTI_UI_Texture *texture)
+{
     TextureCacheEntry *grown = realloc(cache, (cache_count + 1) * sizeof(TextureCacheEntry));
     if (grown == NULL)
         return texture;
@@ -191,6 +192,80 @@ LIBMATTI_UI_Texture *LIBMATTI_UI_Texture_Load(const char *name)
     cache[cache_count].texture = texture;
     cache_count++;
     return texture;
+}
+
+LIBMATTI_UI_Texture *LIBMATTI_UI_Texture_Load(const char *name)
+{
+    if (name == NULL || name[0] == '\0')
+        return NULL;
+    LIBMATTI_UI_Texture *cached = cache_lookup(name);
+    if (cached != NULL)
+        return cached;
+    return cache_store(name, load_uncached(name));
+}
+
+LIBMATTI_UI_Texture *LIBMATTI_UI_Texture_LoadFile(const char *path)
+{
+    if (path == NULL || path[0] == '\0')
+        return NULL;
+    LIBMATTI_UI_Texture *cached = cache_lookup(path);
+    if (cached != NULL)
+        return cached;
+    size_t size = 0;
+    unsigned char *bytes = read_file(path, &size);
+    if (bytes == NULL)
+        return NULL;
+    LIBMATTI_UI_Texture *texture = decode(bytes, size);
+    free(bytes);
+    return cache_store(path, texture);
+}
+
+LIBMATTI_UI_Texture *LIBMATTI_UI_Texture_LoadMemory(const unsigned char *bytes, size_t size,
+                                                     const char *name)
+{
+    if (bytes == NULL || size == 0)
+        return NULL;
+    if (name != NULL && name[0] != '\0')
+    {
+        LIBMATTI_UI_Texture *cached = cache_lookup(name);
+        if (cached != NULL)
+            return cached;
+    }
+    LIBMATTI_UI_Texture *texture = decode(bytes, size);
+    if (name != NULL && name[0] != '\0')
+        return cache_store(name, texture);
+    return texture;
+}
+
+size_t LIBMATTI_UI_Texture_CacheCount(void)
+{
+    return cache_count;
+}
+
+const char *LIBMATTI_UI_Texture_CacheName(size_t index)
+{
+    return index < cache_count ? cache[index].name : NULL;
+}
+
+LIBMATTI_UI_Texture *LIBMATTI_UI_Texture_CacheAt(size_t index)
+{
+    return index < cache_count ? cache[index].texture : NULL;
+}
+
+void LIBMATTI_UI_Texture_ClearCache(void)
+{
+    for (size_t i = 0; i < cache_count; i++)
+    {
+        free(cache[i].name);
+        if (cache[i].texture != NULL)
+        {
+            free(cache[i].texture->pixels);
+            free(cache[i].texture);
+        }
+    }
+    free(cache);
+    cache = NULL;
+    cache_count = 0;
 }
 
 int LIBMATTI_UI_Texture_Width(const LIBMATTI_UI_Texture *texture)

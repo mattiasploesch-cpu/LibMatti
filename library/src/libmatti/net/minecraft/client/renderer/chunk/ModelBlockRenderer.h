@@ -44,9 +44,10 @@ typedef struct LIBMATTI_MC_ModelQuad
 // the block offset, UVs go through sprite.getU/getV - the caller passes the
 // sprite's atlas rect {u0, v0, u1, v1} in the final 0..1 space and the corner
 // selection picks min/max exactly like the default bounds do.
+// light is the packed light value (LightTexture.pack) for the face.
 void LIBMATTI_MC_ModelBlockRenderer_BakeCubeFace(LIBMATTI_MC_Direction facing,
                                                  float blockX, float blockY, float blockZ,
-                                                 const float spriteUv[4],
+                                                 const float spriteUv[4], int light,
                                                  LIBMATTI_MC_ModelQuad *outQuad);
 
 #ifdef __cplusplus

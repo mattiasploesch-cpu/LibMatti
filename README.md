@@ -264,11 +264,54 @@ in-client selftest phase (used by `runClient`).
 
 ## Making a mod
 
-Mods are standalone CMake projects under `mods/`. Create a folder with a
-`CMakeLists.txt` that includes `mods/cmake/MattiMod.cmake`, drop in an entry
-point and metadata, and `cmake --build mods/build` produces
+MattiForge is the open mod API on top of the FML/NeoForge port. A mod includes
+one header, `libmatti/mod.h`, and gets the mod constructor, `RegisterEvent`,
+block/item registration and the event bus without importing the internal
+classes one by one.
+
+```c
+#include "libmatti/mod.h"
+
+static void register_content(LIBMATTI_NEOFORGE_Registries_RegisterEvent *event, void *userdata)
+{
+    (void) userdata;
+    if (LIBMATTI_Mod_IsBlockEvent(event))
+        LIBMATTI_Mod_RegisterSimpleBlock(event, "mymod:my_block");
+}
+
+MATTI_MOD(mymod)
+{
+    LIBMATTI_Mod_OnRegister(args, register_content, NULL);
+}
+```
+
+Existing NeoForge/Java jars can be turned into the same native project shape
+with the relinker. It clones `matti-mdk` into the output folder and writes the
+mod's own id, name, version, resources and all JAR classes into one C file:
+
+```bash
+./build/bin/relink path/to/examplemod-1.0.0.jar path/to/examplemod-matti/
+cmake -S path/to/examplemod-matti -B path/to/examplemod-matti/build \
+      -DMATTICRAFT_DIR="$PWD"
+cmake --build path/to/examplemod-matti/build
+```
+
+`./bin/relink` is a symlink to the real `./build/bin/relink`. Every class
+becomes `<modid>_<Class>` and every method `<modid>_<Class>_<Method>` in
+`src/mod.c`; `relink.map.tsv` records the original class/method/descriptor.
+Logger calls found in the class file are emitted as real C logger calls. Every
+other method is a stub that reports `NotImplementedException` in `src/mod.c`
+until it is implemented. The generated `@SubscribeEvent` logger bodies are
+invoked at startup because the native event bridge is not ported yet.
+
+Mods are standalone CMake projects under `mods/`. `mods/base-mod/` is the
+minimal MDK template; it registers `basemod:base_block` together with its
+`BlockItem` and ships the blockstate, model and language file. Its metadata is
+`resources/META-INF/mattiforge.mods.toml`; the loader still accepts
+`neoforge.mods.toml` from existing mods. Copy that folder
+to start a mod, then run `cmake --build mods/build` to produce
 `mods/<name>-1.0.so`. The FML port picks it up on the next `runClient` start.
-See `mods/example-mod/` for the minimal working example.
+See `mods/example-mod/` for the larger event/config/mixin example.
 
 ## Repository layout
 

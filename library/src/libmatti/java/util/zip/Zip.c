@@ -172,7 +172,8 @@ unsigned char *LIBMATTI_JU_Inflater_Decompress(const unsigned char *input, size_
     unsigned char *output = malloc(capacity);
     size_t written = 0;
 
-    LIBMATTI_JU_Inflater *inflater = LIBMATTI_JU_Inflater_New(0);
+    // ZIP members are raw DEFLATE streams (no zlib wrapper).
+    LIBMATTI_JU_Inflater *inflater = LIBMATTI_JU_Inflater_New(1);
     LIBMATTI_JU_Inflater_SetInput(inflater, input, length);
 
     while (!inflater->finished)

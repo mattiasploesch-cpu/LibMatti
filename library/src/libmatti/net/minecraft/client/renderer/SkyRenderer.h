@@ -32,6 +32,26 @@ extern "C" {
 // Java: public class SkyRenderer
 typedef struct LIBMATTI_MC_SkyRenderer LIBMATTI_MC_SkyRenderer;
 
+// CPU copies of the static sky geometry (the same interleaving the GL path
+// uploads): POSITION (3 floats), POSITION_TEX (5 floats) or POSITION_COLOR
+// (5 floats). Backends without a GL context build their buffers from these.
+typedef struct LIBMATTI_MC_SkyGeometry
+{
+    const float *topDisc;
+    int topDiscFloats;
+    const float *sun;
+    int sunFloats;
+    const float *moon;
+    int moonFloats;
+    const float *stars;
+    int starFloats;
+    const float *sunrise;
+    int sunriseFloats;
+} LIBMATTI_MC_SkyGeometry;
+
+int LIBMATTI_MC_SkyRenderer_GetGeometry(const LIBMATTI_MC_SkyRenderer *renderer,
+                                        LIBMATTI_MC_SkyGeometry *out);
+
 // Java: public SkyRenderer(TextureManager, AtlasManager) - the sky disc and
 // buffers build once. The celestials atlas rides in through SetAtlas (the
 // CELESTIALS atlas load step).

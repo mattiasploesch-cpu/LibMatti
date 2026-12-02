@@ -205,6 +205,9 @@ LIBMATTI_FML_SimpleFont *LIBMATTI_FML_SimpleFont_New(const unsigned char *ttfDat
         glyph->pos[1] = (int) q.y0;
         glyph->pos[2] = (int) q.x1;
         glyph->pos[3] = (int) q.y1;
+        // The font shader treats positions as top-down screen coordinates,
+        // matching stbtt's packing: q.t0 is the glyph top and belongs to the
+        // top vertex (q.y0).
         glyph->uv[0] = q.s0;
         glyph->uv[1] = q.t0;
         glyph->uv[2] = q.s1;

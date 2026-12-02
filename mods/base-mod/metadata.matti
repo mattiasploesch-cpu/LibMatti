@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "basemod",
+  "name": "Base Mod",
+  "version": "1.0",
+  "author": "Matticraft",
+  "description": "Minimal MattiForge mod with one block and one BlockItem.",
+  "license": "MIT",
+  "entry": "basemod_init",
+  "game_versions": ["1.21.11"],
+  "tags": ["template", "mdk"],
+  "required": false
+}

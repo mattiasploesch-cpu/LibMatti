@@ -10,6 +10,7 @@
 #include "libmatti/net/minecraft/core/registries/BuiltInRegistries.h"
 #include "libmatti/net/minecraft/core/registries/Registries.h"
 #include "libmatti/net/minecraft/resources/Identifier.h"
+#include "libmatti/net/minecraft/tags/BlockTags.h"
 #include "libmatti/net/minecraft/world/level/block/state/BlockBehaviour.h"
 #include "libmatti/net/minecraft/world/level/block/state/StateDefinition.h"
 #include "libmatti/net/minecraft/world/level/block/state/StateHolder.h"
@@ -1187,6 +1188,77 @@ static LIBMATTI_MC_Property **state_properties(const char *const *names, int cou
     return NULL;
 }
 
+// Java: the constructor tail `registerDefaultState(stateDefinition.any()
+// .setValue(...))`. The port's state definitions carry the same properties, so
+// the vanilla default of each family is derived from them instead of being a
+// per-block literal: stairs FACING=north/HALF=bottom/SHAPE=straight, doors
+// HINGE=left and the lower half, trapdoors HALF=bottom, slabs TYPE=bottom and
+// walls UP=true.
+static LIBMATTI_MC_BlockState *with_value(LIBMATTI_MC_BlockState *state,
+                                          const LIBMATTI_MC_Property *property,
+                                          const char *valueName)
+{
+    if (state == NULL || property == NULL || !LIBMATTI_MC_BlockState_HasProperty(state, property))
+        return state;
+    int found = 0;
+    LIBMATTI_MC_Property_Value value = LIBMATTI_MC_Property_ParseValue(property, valueName, &found);
+    if (!found)
+        return state;
+    return LIBMATTI_MC_BlockState_SetValue(state, property, value);
+}
+
+static void assign_default_state(LIBMATTI_MC_Block *block)
+{
+    LIBMATTI_MC_BlockState *state = LIBMATTI_MC_Block_DefaultBlockState(block);
+    if (state == NULL)
+        return;
+
+    // Java: every constructor spells its booleans out in registerDefaultState.
+    // The port's BooleanProperty lists true first, so any() would start every
+    // block with open/waterlogged/powered... = true; the vanilla default of all
+    // of them is false (the wall's UP is the one exception handled below).
+    int propertyCount = 0;
+    LIBMATTI_MC_Property **properties =
+        LIBMATTI_MC_StateHolder_GetProperties((LIBMATTI_MC_StateHolder *) state, &propertyCount);
+    for (int i = 0; i < propertyCount; i++)
+    {
+        if (properties[i]->kind == LIBMATTI_MC_Property_KIND_BOOLEAN)
+            state = with_value(state, properties[i], "false");
+    }
+
+    if (LIBMATTI_MC_BlockState_HasProperty(state, LIBMATTI_MC_BlockStateProperties_STAIRS_SHAPE()))
+    {
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_FACING(), "north");
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_HALF(), "bottom");
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_STAIRS_SHAPE(), "straight");
+    }
+    else if (LIBMATTI_MC_BlockState_HasProperty(state, LIBMATTI_MC_BlockStateProperties_DOOR_HINGE()))
+    {
+        // Java: DoorBlock defaults to DoubleBlockHalf.LOWER; the port lists the
+        // HALF property, whose matching value is the bottom half
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_FACING(), "north");
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_HALF(), "bottom");
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_DOOR_HINGE(), "left");
+    }
+    else if (LIBMATTI_MC_BlockState_HasProperty(state, LIBMATTI_MC_BlockStateProperties_SLAB_TYPE()))
+    {
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_SLAB_TYPE(), "bottom");
+    }
+    else if (LIBMATTI_MC_BlockState_HasProperty(state, LIBMATTI_MC_BlockStateProperties_OPEN())
+             && LIBMATTI_MC_BlockState_HasProperty(state, LIBMATTI_MC_BlockStateProperties_HALF()))
+    {
+        // Java: TrapDoorBlock defaults to Half.BOTTOM
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_FACING(), "north");
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_HALF(), "bottom");
+    }
+    else if (LIBMATTI_MC_BlockTags_Walls((LIBMATTI_MC_Block *) block))
+    {
+        // Java: WallBlock defaults UP to true, the four sides to NONE
+        state = with_value(state, LIBMATTI_MC_BlockStateProperties_UP(), "true");
+    }
+    LIBMATTI_MC_Block_SetDefaultBlockState(block, state);
+}
+
 static void init_entry(int index, const char *name, const char *id,
                          LIBMATTI_MC_BlockBehaviour_Properties *properties,
                          LIBMATTI_MC_Property *const *stateProps, int statePropCount)
@@ -1200,6 +1272,7 @@ static void init_entry(int index, const char *name, const char *id,
     LIBMATTI_MC_StateDefinition *definition = LIBMATTI_MC_StateDefinition_Builder_Create(builder);
     LIBMATTI_MC_Block *block = LIBMATTI_MC_Block_NewWithPropertiesAndStateDefinition(properties, definition);
     entries[index].block = block;
+    assign_default_state(block);
 }
 
 static void initialize(void)
@@ -4752,7 +4825,7 @@ static void initialize(void)
     LIBMATTI_MC_BlockBehaviour_Properties_Sound(props_resin_brick_wall, LIBMATTI_MC_SoundType_RESIN_BRICKS());
     LIBMATTI_MC_BlockBehaviour_Properties_Strength(props_resin_brick_wall, 1.5f, 6.0f);
     init_entry(RESIN_BRICK_WALL, "RESIN_BRICK_WALL", "resin_brick_wall", props_resin_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: CHISELED_RESIN_BRICKS = register(         "chiseled_resin_bricks",         BlockBehaviour.Properties.of()             .m...
     LIBMATTI_MC_BlockBehaviour_Properties *props_chiseled_resin_bricks = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -5113,7 +5186,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_cobblestone_wall);
     init_entry(COBBLESTONE_WALL, "COBBLESTONE_WALL", "cobblestone_wall", props_cobblestone_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: MOSSY_COBBLESTONE_WALL = register("mossy_cobblestone_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(COBBLE...
     LIBMATTI_MC_BlockBehaviour_Properties *props_mossy_cobblestone_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -5144,7 +5217,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_mossy_cobblestone_wall);
     init_entry(MOSSY_COBBLESTONE_WALL, "MOSSY_COBBLESTONE_WALL", "mossy_cobblestone_wall", props_mossy_cobblestone_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: FLOWER_POT = register("flower_pot", p_360251_ -> new FlowerPotBlock(AIR, p_360251_), flowerPotProperties())
     LIBMATTI_MC_BlockBehaviour_Properties *props_flower_pot = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9176,7 +9249,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_brick_wall);
     init_entry(BRICK_WALL, "BRICK_WALL", "brick_wall", props_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: PRISMARINE_WALL = register("prismarine_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(PRISMARINE).f...
     LIBMATTI_MC_BlockBehaviour_Properties *props_prismarine_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9207,7 +9280,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_prismarine_wall);
     init_entry(PRISMARINE_WALL, "PRISMARINE_WALL", "prismarine_wall", props_prismarine_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: RED_SANDSTONE_WALL = register("red_sandstone_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(RED_SANDST...
     LIBMATTI_MC_BlockBehaviour_Properties *props_red_sandstone_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9238,7 +9311,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_red_sandstone_wall);
     init_entry(RED_SANDSTONE_WALL, "RED_SANDSTONE_WALL", "red_sandstone_wall", props_red_sandstone_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: MOSSY_STONE_BRICK_WALL = register("mossy_stone_brick_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(MOSSY_...
     LIBMATTI_MC_BlockBehaviour_Properties *props_mossy_stone_brick_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9269,7 +9342,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_mossy_stone_brick_wall);
     init_entry(MOSSY_STONE_BRICK_WALL, "MOSSY_STONE_BRICK_WALL", "mossy_stone_brick_wall", props_mossy_stone_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: GRANITE_WALL = register("granite_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(GRANITE).forceSo...
     LIBMATTI_MC_BlockBehaviour_Properties *props_granite_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9300,7 +9373,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_granite_wall);
     init_entry(GRANITE_WALL, "GRANITE_WALL", "granite_wall", props_granite_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: STONE_BRICK_WALL = register("stone_brick_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(STONE_BRICKS...
     LIBMATTI_MC_BlockBehaviour_Properties *props_stone_brick_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9331,7 +9404,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_stone_brick_wall);
     init_entry(STONE_BRICK_WALL, "STONE_BRICK_WALL", "stone_brick_wall", props_stone_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: MUD_BRICK_WALL = register("mud_brick_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(MUD_BRICKS).fo...
     LIBMATTI_MC_BlockBehaviour_Properties *props_mud_brick_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9362,7 +9435,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_mud_brick_wall);
     init_entry(MUD_BRICK_WALL, "MUD_BRICK_WALL", "mud_brick_wall", props_mud_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: NETHER_BRICK_WALL = register("nether_brick_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(NETHER_BRIC...
     LIBMATTI_MC_BlockBehaviour_Properties *props_nether_brick_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9393,7 +9466,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_nether_brick_wall);
     init_entry(NETHER_BRICK_WALL, "NETHER_BRICK_WALL", "nether_brick_wall", props_nether_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: ANDESITE_WALL = register("andesite_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(ANDESITE).force...
     LIBMATTI_MC_BlockBehaviour_Properties *props_andesite_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9424,7 +9497,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_andesite_wall);
     init_entry(ANDESITE_WALL, "ANDESITE_WALL", "andesite_wall", props_andesite_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: RED_NETHER_BRICK_WALL = register("red_nether_brick_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(RED_NET...
     LIBMATTI_MC_BlockBehaviour_Properties *props_red_nether_brick_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9455,7 +9528,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_red_nether_brick_wall);
     init_entry(RED_NETHER_BRICK_WALL, "RED_NETHER_BRICK_WALL", "red_nether_brick_wall", props_red_nether_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: SANDSTONE_WALL = register("sandstone_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(SANDSTONE).for...
     LIBMATTI_MC_BlockBehaviour_Properties *props_sandstone_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9486,7 +9559,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_sandstone_wall);
     init_entry(SANDSTONE_WALL, "SANDSTONE_WALL", "sandstone_wall", props_sandstone_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: END_STONE_BRICK_WALL = register("end_stone_brick_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(END_STON...
     LIBMATTI_MC_BlockBehaviour_Properties *props_end_stone_brick_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9517,7 +9590,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_end_stone_brick_wall);
     init_entry(END_STONE_BRICK_WALL, "END_STONE_BRICK_WALL", "end_stone_brick_wall", props_end_stone_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: DIORITE_WALL = register("diorite_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(DIORITE).forceSo...
     LIBMATTI_MC_BlockBehaviour_Properties *props_diorite_wall = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -9548,7 +9621,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_diorite_wall);
     init_entry(DIORITE_WALL, "DIORITE_WALL", "diorite_wall", props_diorite_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: SCAFFOLDING = register(         "scaffolding",         ScaffoldingBlock::new,         BlockBehaviour.Propertie...
     LIBMATTI_MC_BlockBehaviour_Properties *props_scaffolding = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -10335,7 +10408,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_blackstone_wall);
     init_entry(BLACKSTONE_WALL, "BLACKSTONE_WALL", "blackstone_wall", props_blackstone_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: BLACKSTONE_SLAB = register("blackstone_slab", SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(BLACKSTONE).s...
     LIBMATTI_MC_BlockBehaviour_Properties *props_blackstone_slab = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -10552,7 +10625,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_polished_blackstone_brick_wall);
     init_entry(POLISHED_BLACKSTONE_BRICK_WALL, "POLISHED_BLACKSTONE_BRICK_WALL", "polished_blackstone_brick_wall", props_polished_blackstone_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: GILDED_BLACKSTONE = register("gilded_blackstone", BlockBehaviour.Properties.ofLegacyCopy(BLACKSTONE).sound(SoundType...
     LIBMATTI_MC_BlockBehaviour_Properties *props_gilded_blackstone = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -10667,7 +10740,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_polished_blackstone_wall);
     init_entry(POLISHED_BLACKSTONE_WALL, "POLISHED_BLACKSTONE_WALL", "polished_blackstone_wall", props_polished_blackstone_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: CHISELED_NETHER_BRICKS = register(         "chiseled_nether_bricks",         BlockBehaviour.Properties.of()             ....
     LIBMATTI_MC_BlockBehaviour_Properties *props_chiseled_nether_bricks = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -11655,7 +11728,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_tuff_wall);
     init_entry(TUFF_WALL, "TUFF_WALL", "tuff_wall", props_tuff_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: POLISHED_TUFF = register("polished_tuff", BlockBehaviour.Properties.ofLegacyCopy(TUFF).sound(SoundType.POLISHED_...
     LIBMATTI_MC_BlockBehaviour_Properties *props_polished_tuff = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -11776,7 +11849,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_polished_tuff_wall);
     init_entry(POLISHED_TUFF_WALL, "POLISHED_TUFF_WALL", "polished_tuff_wall", props_polished_tuff_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: CHISELED_TUFF = register("chiseled_tuff", BlockBehaviour.Properties.ofLegacyCopy(TUFF))
     LIBMATTI_MC_BlockBehaviour_Properties *props_chiseled_tuff = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -11926,7 +11999,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_tuff_brick_wall);
     init_entry(TUFF_BRICK_WALL, "TUFF_BRICK_WALL", "tuff_brick_wall", props_tuff_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: CHISELED_TUFF_BRICKS = register("chiseled_tuff_bricks", BlockBehaviour.Properties.ofLegacyCopy(TUFF_BRICKS))
     LIBMATTI_MC_BlockBehaviour_Properties *props_chiseled_tuff_bricks = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -15100,7 +15173,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_cobbled_deepslate_wall);
     init_entry(COBBLED_DEEPSLATE_WALL, "COBBLED_DEEPSLATE_WALL", "cobbled_deepslate_wall", props_cobbled_deepslate_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: POLISHED_DEEPSLATE = register("polished_deepslate", BlockBehaviour.Properties.ofLegacyCopy(COBBLED_DEEPSLATE).sound(S...
     LIBMATTI_MC_BlockBehaviour_Properties *props_polished_deepslate = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -15196,7 +15269,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_polished_deepslate_wall);
     init_entry(POLISHED_DEEPSLATE_WALL, "POLISHED_DEEPSLATE_WALL", "polished_deepslate_wall", props_polished_deepslate_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: DEEPSLATE_TILES = register("deepslate_tiles", BlockBehaviour.Properties.ofLegacyCopy(COBBLED_DEEPSLATE).sound(Soun...
     LIBMATTI_MC_BlockBehaviour_Properties *props_deepslate_tiles = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -15292,7 +15365,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_deepslate_tile_wall);
     init_entry(DEEPSLATE_TILE_WALL, "DEEPSLATE_TILE_WALL", "deepslate_tile_wall", props_deepslate_tile_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: DEEPSLATE_BRICKS = register("deepslate_bricks", BlockBehaviour.Properties.ofLegacyCopy(COBBLED_DEEPSLATE).sound(Sou...
     LIBMATTI_MC_BlockBehaviour_Properties *props_deepslate_bricks = LIBMATTI_MC_BlockBehaviour_Properties_Of();
@@ -15388,7 +15461,7 @@ static void initialize(void)
     }
     LIBMATTI_MC_BlockBehaviour_Properties_ForceSolidOn(props_deepslate_brick_wall);
     init_entry(DEEPSLATE_BRICK_WALL, "DEEPSLATE_BRICK_WALL", "deepslate_brick_wall", props_deepslate_brick_wall,
-              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH(), LIBMATTI_MC_BlockStateProperties_EAST(), LIBMATTI_MC_BlockStateProperties_WEST(), LIBMATTI_MC_BlockStateProperties_SOUTH(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
+              (LIBMATTI_MC_Property *const[]) {LIBMATTI_MC_BlockStateProperties_UP(), LIBMATTI_MC_BlockStateProperties_NORTH_WALL(), LIBMATTI_MC_BlockStateProperties_EAST_WALL(), LIBMATTI_MC_BlockStateProperties_WEST_WALL(), LIBMATTI_MC_BlockStateProperties_SOUTH_WALL(), LIBMATTI_MC_BlockStateProperties_WATERLOGGED()}, 6);
 
 // Java: CHISELED_DEEPSLATE = register("chiseled_deepslate", BlockBehaviour.Properties.ofLegacyCopy(COBBLED_DEEPSLATE).sound(S...
     LIBMATTI_MC_BlockBehaviour_Properties *props_chiseled_deepslate = LIBMATTI_MC_BlockBehaviour_Properties_Of();

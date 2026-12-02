@@ -5,8 +5,46 @@
 
 #include "libmatti/net/minecraft/resources/Identifier.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+static LIBMATTI_MC_TextureAtlasSprite *sprite_for(const LIBMATTI_MC_TextureAtlas *atlas,
+                                                   const char *textureId)
+{
+    if (atlas == NULL || textureId == NULL)
+        return NULL;
+
+    LIBMATTI_MC_Identifier *id = strchr(textureId, ':') != NULL
+                                     ? LIBMATTI_MC_Identifier_Parse(textureId)
+                                     : LIBMATTI_MC_Identifier_FromNamespaceAndPath("minecraft", textureId);
+    if (id == NULL)
+        return NULL;
+
+    LIBMATTI_MC_TextureAtlasSprite *sprite = LIBMATTI_MC_TextureAtlas_GetSprite(atlas, id);
+    LIBMATTI_MC_Identifier_Free(id);
+    return sprite;
+}
+
+int LIBMATTI_MC_SpriteGetter_SpriteHasTransparency(const LIBMATTI_MC_TextureAtlas *atlas,
+                                                   const char *textureId)
+{
+    LIBMATTI_MC_TextureAtlasSprite *sprite = sprite_for(atlas, textureId);
+    if (sprite == NULL || sprite->contents == NULL || sprite->contents->byMipLevel == NULL
+        || sprite->contents->byMipLevel[0] == NULL)
+        return 0;
+
+    const LIBMATTI_B3D_NativeImage *image = sprite->contents->byMipLevel[0];
+    for (int y = 0; y < image->height; y++)
+    {
+        for (int x = 0; x < image->width; x++)
+        {
+            if (((unsigned int) LIBMATTI_B3D_NativeImage_GetPixel(image, x, y) >> 24) < 255u)
+                return 1;
+        }
+    }
+    return 0;
+}
 
 int LIBMATTI_MC_SpriteGetter_SpriteRect(const LIBMATTI_MC_TextureAtlas *atlas, const char *textureId,
                                         float uvRect[4])
@@ -16,15 +54,7 @@ int LIBMATTI_MC_SpriteGetter_SpriteRect(const LIBMATTI_MC_TextureAtlas *atlas, c
 
 // Java: the model texture ids ("block/stone") become atlas Identifiers;
     // a missing namespace defaults to "minecraft" like Identifier.parse.
-    LIBMATTI_MC_Identifier *id = strchr(textureId, ':') != NULL
-                                     ? LIBMATTI_MC_Identifier_Parse(textureId)
-                                     : LIBMATTI_MC_Identifier_FromNamespaceAndPath("minecraft", textureId);
-    if (id == NULL)
-        return 0;
-
-// Java: getSprite(Identifier) falls back to the missing sprite.
-    LIBMATTI_MC_TextureAtlasSprite *sprite = LIBMATTI_MC_TextureAtlas_GetSprite(atlas, id);
-    LIBMATTI_MC_Identifier_Free(id);
+    LIBMATTI_MC_TextureAtlasSprite *sprite = sprite_for(atlas, textureId);
     if (sprite == NULL || sprite->contents == NULL)
         return 0;
 

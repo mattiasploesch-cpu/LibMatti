@@ -100,7 +100,7 @@ int main(void)
     check(fabs(LIBMATTI_MC_Player_GetHealth(player) - 20.0f) < 1e-5f, "setHealth clamps to maxHealth");
 
 
-    check(fabs(LIBMATTI_MC_Entity_GetEyeHeight(&player->base.base) - 1.53f) < 1e-5f, "player eye height 1.53");
+    check(fabs(LIBMATTI_MC_Entity_GetEyeHeight(&player->base.base) - 1.62f) < 1e-5f, "player eye height 1.62");
     const LIBMATTI_MC_AABB *bb = LIBMATTI_MC_Entity_GetBoundingBox(&player->base.base);
     check(bb != NULL && fabs(bb->maxY - 1.8) < 1e-5f, "player bbox height 1.8");
 

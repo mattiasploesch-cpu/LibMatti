@@ -28,6 +28,26 @@ static void (*glfw_default_window_hints)(void) = NULL;
 static void (*glfw_window_hint)(int, int) = NULL;
 static void (*glfw_window_hint_string)(int, const char *) = NULL;
 static unsigned long (*glfw_create_window)(int, int, const char *, unsigned long, unsigned long) = NULL;
+static void (*glfw_set_scroll_callback)(unsigned long, void (*)(unsigned long, double, double)) = NULL;
+
+// Java: MouseHandler.onScroll accumulates the wheel delta per frame. GLFW only
+// delivers it through the callback, so the wrapper keeps one running sum.
+static double glfw_scroll_y = 0.0;
+
+static void glfw_scroll_callback(unsigned long window, double x, double y)
+{
+    (void) window;
+    (void) x;
+    glfw_scroll_y += y;
+}
+
+double LIBMATTI_GLFW_glfwConsumeScroll(void)
+{
+    double value = glfw_scroll_y;
+    glfw_scroll_y = 0.0;
+    return value;
+}
+
 static void (*glfw_destroy_window)(unsigned long) = NULL;
 static unsigned long (*glfw_get_primary_monitor)(void) = NULL;
 static const struct GLFWvidmode *(*glfw_get_video_mode)(unsigned long) = NULL;
@@ -36,6 +56,7 @@ static void (*glfw_get_window_size)(unsigned long, int *, int *) = NULL;
 static unsigned long (*glfw_set_window_size_callback)(unsigned long, void *) = NULL;
 static void (*glfw_maximize_window)(unsigned long) = NULL;
 static void (*glfw_set_window_pos)(unsigned long, int, int) = NULL;
+static void (*glfw_set_window_monitor)(unsigned long, unsigned long, int, int, int, int, int) = NULL;
 static void (*glfw_get_window_pos)(unsigned long, int *, int *) = NULL;
 static void (*glfw_set_window_title)(unsigned long, const char *) = NULL;
 static void (*glfw_show_window)(unsigned long) = NULL;
@@ -47,9 +68,12 @@ static void (*glfw_swap_buffers)(unsigned long) = NULL;
 static int (*glfw_get_error)(const char **) = NULL;
 static int (*glfw_window_should_close)(unsigned long) = NULL;
 static int (*glfw_get_key)(unsigned long, int) = NULL;
+static int (*glfw_get_window_attrib)(unsigned long, int) = NULL;
 static int (*glfw_get_mouse_button)(unsigned long, int) = NULL;
 static void (*glfw_set_input_mode)(unsigned long, int, int) = NULL;
 static void (*glfw_get_cursor_pos)(unsigned long, double *, double *) = NULL;
+static const char *(*glfw_get_clipboard_string)(unsigned long) = NULL;
+static void (*glfw_set_clipboard_string)(unsigned long, const char *) = NULL;
 static void (*glfw_terminate)(void) = NULL;
 static void (*glfw_set_window_should_close)(unsigned long, int) = NULL;
 static void (*glfw_get_framebuffer_size)(unsigned long, int *, int *) = NULL;
@@ -154,7 +178,16 @@ long LIBMATTI_GLFW_glfwCreateWindow(int width, int height, const char *title, lo
     if (glfw_lib == NULL) return 0;
     GLFW_DLSYM(create_window, "glfwCreateWindow");
     if (glfw_create_window == NULL) return 0;
-    return (long) glfw_create_window(width, height, title, (unsigned long) monitor, (unsigned long) share);
+    long window = (long) glfw_create_window(width, height, title, (unsigned long) monitor,
+                                            (unsigned long) share);
+    glfw_scroll_y = 0.0;
+    if (window != 0)
+    {
+        GLFW_DLSYM(set_scroll_callback, "glfwSetScrollCallback");
+        if (glfw_set_scroll_callback != NULL)
+            glfw_set_scroll_callback((unsigned long) window, glfw_scroll_callback);
+    }
+    return window;
 }
 
 void LIBMATTI_GLFW_glfwDestroyWindow(long window)
@@ -233,6 +266,15 @@ void LIBMATTI_GLFW_glfwSetWindowPos(long window, int xpos, int ypos)
     if (glfw_lib == NULL) return;
     GLFW_DLSYM(set_window_pos, "glfwSetWindowPos");
     if (glfw_set_window_pos != NULL) glfw_set_window_pos((unsigned long) window, xpos, ypos);
+}
+
+void LIBMATTI_GLFW_glfwSetWindowMonitor(long window, long monitor, int xpos, int ypos, int width, int height, int refreshRate)
+{
+    ensure_library();
+    if (glfw_lib == NULL) return;
+    GLFW_DLSYM(set_window_monitor, "glfwSetWindowMonitor");
+    if (glfw_set_window_monitor != NULL)
+        glfw_set_window_monitor((unsigned long) window, (unsigned long) monitor, xpos, ypos, width, height, refreshRate);
 }
 
 void LIBMATTI_GLFW_glfwShowWindow(long window)
@@ -334,6 +376,15 @@ int LIBMATTI_GLFW_glfwGetKey(long window, int key)
     return glfw_get_key((unsigned long) window, key);
 }
 
+int LIBMATTI_GLFW_glfwGetWindowAttrib(long window, int attrib)
+{
+    ensure_library();
+    if (glfw_lib == NULL) return 0;
+    GLFW_DLSYM(get_window_attrib, "glfwGetWindowAttrib");
+    if (glfw_get_window_attrib == NULL) return 0;
+    return glfw_get_window_attrib((unsigned long) window, attrib);
+}
+
 int LIBMATTI_GLFW_glfwGetMouseButton(long window, int button)
 {
     ensure_library();
@@ -364,6 +415,24 @@ void LIBMATTI_GLFW_glfwGetCursorPos(long window, double *xpos, double *ypos)
     GLFW_DLSYM(get_cursor_pos, "glfwGetCursorPos");
     if (glfw_get_cursor_pos != NULL)
         glfw_get_cursor_pos((unsigned long) window, xpos, ypos);
+}
+
+const char *LIBMATTI_GLFW_glfwGetClipboardString(long window)
+{
+    ensure_library();
+    if (glfw_lib == NULL) return NULL;
+    GLFW_DLSYM(get_clipboard_string, "glfwGetClipboardString");
+    if (glfw_get_clipboard_string == NULL) return NULL;
+    return glfw_get_clipboard_string((unsigned long) window);
+}
+
+void LIBMATTI_GLFW_glfwSetClipboardString(long window, const char *string)
+{
+    ensure_library();
+    if (glfw_lib == NULL) return;
+    GLFW_DLSYM(set_clipboard_string, "glfwSetClipboardString");
+    if (glfw_set_clipboard_string != NULL)
+        glfw_set_clipboard_string((unsigned long) window, string);
 }
 
 void LIBMATTI_GLFW_glfwTerminate(void)

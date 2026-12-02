@@ -26,17 +26,30 @@ LIBMATTI_NEOFORGESPI_IModFileInfo *LIBMATTI_FML_JarModsDotTomlModFileReader_Mani
     return LIBMATTI_FML_JarModsDotTomlModFileReader_ManifestParser(file);
 }
 
+const char *LIBMATTI_FML_JarModsDotTomlModFileReader_ModsTomlPath(
+    const LIBMATTI_FML_JarContents *contents)
+{
+    if (contents == NULL)
+        return NULL;
+    if (LIBMATTI_FML_JarContents_ContainsFile(contents, LIBMATTI_FML_MATTIFORGE_MODS_TOML))
+        return LIBMATTI_FML_MATTIFORGE_MODS_TOML;
+    if (LIBMATTI_FML_JarContents_ContainsFile(contents, LIBMATTI_FML_NEOFORGE_MODS_TOML))
+        return LIBMATTI_FML_NEOFORGE_MODS_TOML;
+    return NULL;
+}
+
 // Java: public static IModFile createModFile(JarContents contents, ModFileDiscoveryAttributes discoveryAttributes)
 LIBMATTI_NEOFORGESPI_IModFile *LIBMATTI_FML_JarModsDotTomlModFileReader_CreateModFile(
     LIBMATTI_FML_JarContents *contents, const LIBMATTI_NEOFORGESPI_ModFileDiscoveryAttributes *discoveryAttributes)
 {
     LIBMATTI_NEOFORGESPI_IModFile_Type type = LIBMATTI_NEOFORGESPI_IModFile_Type_MOD;
     int hasType = LIBMATTI_FML_JarModsDotTomlModFileReader_GetModType(contents, &type);
+    const char *modsToml = LIBMATTI_FML_JarModsDotTomlModFileReader_ModsTomlPath(contents);
 
-    if (LIBMATTI_FML_JarContents_ContainsFile(contents, LIBMATTI_FML_MODS_TOML))
+    if (modsToml != NULL)
     {
         LIBMATTI_ML_Logger_Debug(LOGGER(), &LIBMATTI_FML_MARKER_SCAN, "Found {} mod of type {}: {}",
-                                 LIBMATTI_FML_MODS_TOML, hasType ? "typed" : "untyped",
+                                 modsToml, hasType ? "typed" : "untyped",
                                  LIBMATTI_FML_JarContents_GetPrimaryPath(contents));
 
 // Java: var mjm = new ModJarMetadata(); mod = new ModFile(contents, mjm, ModFileParser::modsTomlParser, discoveryAttributes); mjm.setModFile(mod);

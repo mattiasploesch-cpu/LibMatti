@@ -5,12 +5,15 @@
 
 
 #include "libmatti/net/minecraft/Bootstrap.h"
+#include "libmatti/net/minecraft/client/player/LocalPlayer.h"
 #include "libmatti/net/minecraft/core/BlockPos.h"
 #include "libmatti/net/minecraft/server/bootstrap/VanillaBlocks.h"
 #include "libmatti/net/minecraft/world/entity/VanillaEntities.h"
 #include "libmatti/net/minecraft/world/level/Level.h"
 #include "libmatti/net/minecraft/world/level/block/Block.h"
+#include "libmatti/net/minecraft/world/entity/player/Input.h"
 #include "libmatti/net/minecraft/world/phys/AABB.h"
+#include "libmatti/net/minecraft/world/phys/Vec2.h"
 #include "libmatti/net/minecraft/world/phys/Vec3.h"
 
 #include <math.h>
@@ -184,6 +187,72 @@ int main(void)
 
 
 
+// The jump impulse clears a full block with the vanilla travel order:
+    // move with the impulse first, then apply the gravity update.
+    LIBMATTI_MC_Player *jumper = LIBMATTI_MC_Player_Create(level, "Jumper");
+    LIBMATTI_MC_Entity_SetPos(&jumper->base.base, 2.5, 65.0, 2.5);
+    LIBMATTI_MC_Entity_SetOnGround(&jumper->base.base, true);
+    double jumpVelocity = 0.42;
+    double jumpPeak = 65.0;
+    for (int tick = 0; tick < 20; tick++)
+    {
+        LIBMATTI_MC_Vec3 rise = {0.0, jumpVelocity, 0.0};
+        LIBMATTI_MC_Entity_Move(&jumper->base.base, LIBMATTI_MC_MoverType_SELF, &rise);
+        double y = LIBMATTI_MC_Entity_GetY(&jumper->base.base);
+        if (y > jumpPeak)
+            jumpPeak = y;
+        jumpVelocity = jumpVelocity * 0.98 - 0.08;
+    }
+    check(jumpPeak - 65.0 > 1.0, "jump clears a full block");
+
+    // The client walk (LocalPlayer.travel): gravity has to keep applying while
+    // grounded, otherwise onGround never clears and the player walks on air.
+    LIBMATTI_MC_LocalPlayer *traveller = LIBMATTI_MC_LocalPlayer_New(level, "Traveller", NULL);
+    LIBMATTI_MC_Entity *walkEntity = &traveller->player.base.base;
+    LIBMATTI_MC_Entity_SetPos(walkEntity, 6.5, 65.0, 2.5);
+    LIBMATTI_MC_Entity_SetOnGround(walkEntity, true);
+    LIBMATTI_MC_Input idle = LIBMATTI_MC_Input_Empty();
+    for (int i = 0; i < 20; i++)
+        LIBMATTI_MC_LocalPlayer_Travel(traveller, &idle, 0.6f, NULL);
+    check(fabs(LIBMATTI_MC_Entity_GetY(walkEntity) - 65.0) < 1e-6,
+          "standing still keeps the feet on the ground");
+    check(LIBMATTI_MC_Entity_OnGround(walkEntity), "standing still stays on ground");
+    check(walkEntity->dy < 0.0, "gravity keeps a downward delta while grounded");
+    check(LIBMATTI_MC_Level_NoBlockCollision(level,
+                                             LIBMATTI_MC_Entity_GetBoundingBox(walkEntity)),
+          "standing on the surface does not put the box inside a block");
+
+    // Walk forward with yaw -90 (east) off the platform edge at x=8: the player
+    // has to lose ground contact and fall instead of hovering over the gap.
+    LIBMATTI_MC_Entity_SetRot(walkEntity, -90.0f, 0.0f);
+    traveller->moveVector = LIBMATTI_MC_Vec2_Of(0.0f, 1.0f);
+    LIBMATTI_MC_Input forward = LIBMATTI_MC_Input_Empty();
+    forward.forward = 1;
+    for (int i = 0; i < 40; i++)
+        LIBMATTI_MC_LocalPlayer_Travel(traveller, &forward, 0.6f, NULL);
+    check(LIBMATTI_MC_Entity_GetX(walkEntity) > 8.0, "the walk reaches the platform edge");
+    check(LIBMATTI_MC_Entity_GetY(walkEntity) < 65.0,
+          "walking off the ledge falls instead of hovering on air");
+    check(!LIBMATTI_MC_Entity_OnGround(walkEntity), "off the ledge the ground contact clears");
+
+    // Walking into the arena wall stops at its face. The lane in front of the
+    // wall needs a floor, otherwise the player falls past the wall's bottom.
+    LIBMATTI_MC_BlockState *floorState =
+        LIBMATTI_MC_Block_DefaultBlockState(LIBMATTI_MC_VanillaBlocks_GetByName("STONE"));
+    for (int x = 8; x <= 9; x++)
+    {
+        LIBMATTI_MC_BlockPos floorPos = {{x, 64, 1}};
+        LIBMATTI_MC_Level_SetBlock(level, &floorPos, floorState, LIBMATTI_MC_Level_UPDATE_CLIENTS);
+    }
+    LIBMATTI_MC_Entity_SetPos(walkEntity, 9.0, 66.0, 1.5);
+    LIBMATTI_MC_Entity_SetOnGround(walkEntity, true);
+    LIBMATTI_MC_Entity_SetRot(walkEntity, -90.0f, 0.0f);
+    for (int i = 0; i < 40; i++)
+        LIBMATTI_MC_LocalPlayer_Travel(traveller, &forward, 0.6f, NULL);
+    check(LIBMATTI_MC_Entity_GetX(walkEntity) <= 9.7 + 1e-4, "the walk stops at the wall face");
+    check(LIBMATTI_MC_Entity_HorizontalCollision(walkEntity),
+          "the wall registers a horizontal collision");
+
     LIBMATTI_MC_Player *ghost = LIBMATTI_MC_Player_Create(level, "Ghost");
     LIBMATTI_MC_Entity_SetPos(&ghost->base.base, 9.5, 66.0, 1.5);
     LIBMATTI_MC_Entity_SetNoPhysics(&ghost->base.base, true);
@@ -209,6 +278,8 @@ int main(void)
     check(fabs(LIBMATTI_MC_Entity_GetX(&slider->base.base) - 6.8) < 1e-5, "the horizontal slide rides unclipped");
     check(fabs(LIBMATTI_MC_Entity_GetY(&slider->base.base) - 65.0) < 1e-5, "the vertical clips at the platform");
 
+    LIBMATTI_MC_LocalPlayer_Free(traveller);
+    LIBMATTI_MC_Player_Free(jumper);
     LIBMATTI_MC_Player_Free(ghost);
     LIBMATTI_MC_Player_Free(slider);
     LIBMATTI_MC_Player_Free(walker);

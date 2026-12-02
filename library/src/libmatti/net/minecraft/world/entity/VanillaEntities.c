@@ -190,7 +190,11 @@ void LIBMATTI_MC_VanillaEntities_RegisterAll(void)
     LIBMATTI_MC_EntityType_Register("minecraft:player",
         LIBMATTI_MC_EntityTypeBuilder_NoSave(
             LIBMATTI_MC_EntityTypeBuilder_NoSummon(
-                LIBMATTI_MC_EntityTypeBuilder_Sized(LIBMATTI_MC_EntityTypeBuilder_CreateNothing(LIBMATTI_MC_MobCategory_MISC), 0.6f, 1.8f))));
+                LIBMATTI_MC_EntityTypeBuilder_EyeHeight(
+                    LIBMATTI_MC_EntityTypeBuilder_Sized(
+                        LIBMATTI_MC_EntityTypeBuilder_CreateNothing(LIBMATTI_MC_MobCategory_MISC),
+                        0.6f, 1.8f),
+                    1.62f))));
     LIBMATTI_MC_EntityType_Register("minecraft:item",
         LIBMATTI_MC_EntityTypeBuilder_Sized(LIBMATTI_MC_EntityTypeBuilder_NoLootTable(
             LIBMATTI_MC_EntityTypeBuilder_Of(LIBMATTI_MC_ItemEntity_New, LIBMATTI_MC_MobCategory_MISC)), 0.25f, 0.25f));

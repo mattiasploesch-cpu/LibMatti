@@ -65,6 +65,11 @@ typedef struct LIBMATTI_MC_Level
     } *chunks;
     int chunkCount;
     int chunkCapacity;
+// Open-addressed index over `chunks` (entry = array index + 1). The chunk
+    // source is queried millions of times while meshing sections; the linear
+    // scan this replaces dominated world loading.
+    int *chunkHash;
+    int chunkHashCapacity;
 // Java: private final EntityLookup entityLookup (the entitiesById map) - the
     // port keeps a growable pointer array until the P5 tick loop needs the map
     struct LIBMATTI_MC_Entity **entities;
@@ -86,9 +91,14 @@ void LIBMATTI_MC_Level_SetChunk(struct LIBMATTI_MC_Level *level, LIBMATTI_MC_Lev
 LIBMATTI_MC_LevelChunk *LIBMATTI_MC_Level_GetChunkAt(struct LIBMATTI_MC_Level *level, const LIBMATTI_MC_BlockPos *pos);
 // Java: boolean hasChunk(int chunkX, int chunkZ)
 bool LIBMATTI_MC_Level_HasChunk(struct LIBMATTI_MC_Level *level, int chunkX, int chunkZ);
+// Java: the client chunk cache's unload path - frees and removes the chunk
+bool LIBMATTI_MC_Level_RemoveChunk(struct LIBMATTI_MC_Level *level, int chunkX, int chunkZ);
 
 // Java: public BlockState getBlockState(BlockPos) - VOID_AIR outside the bounds
 LIBMATTI_MC_BlockState *LIBMATTI_MC_Level_GetBlockState(struct LIBMATTI_MC_Level *level, const LIBMATTI_MC_BlockPos *pos);
+// Java: public FluidState getFluidState(BlockPos) - the block state's fluid
+// (WATER/LAVA with its LEVEL, or a waterlogged block's water source)
+LIBMATTI_MC_FluidState LIBMATTI_MC_Level_GetFluidState(struct LIBMATTI_MC_Level *level, const LIBMATTI_MC_BlockPos *pos);
 // Java: public boolean setBlock(BlockPos, BlockState, int flags) - flags without the
 // neighbour-update side effects (the updater is game-port content); the block entity
 // teardown/create around the state change is included
@@ -141,10 +151,11 @@ int LIBMATTI_MC_Level_GetEntitiesInBox(struct LIBMATTI_MC_Level *level, double m
                                        double maxX, double maxY, double maxZ,
                                        struct LIBMATTI_MC_Entity **out, int outCapacity);
 
-// Java: CollisionGetter.getBlockCollisions(Entity, AABB) - the block shapes the
-// box overlaps, each as the full-block AABB (the VoxelShape port collapses to
-// full cubes; air/no-collision blocks are skipped). out receives malloc'd
-// AABBs the caller frees. Returns the count (capped at outCapacity).
+// Java: CollisionGetter.getBlockCollisions(Entity, AABB) - the collision shapes
+// the box overlaps: every box of the state's VoxelShape (stairs give two boxes,
+// fences up to five), moved into world space. Air, fluids and no-collision
+// blocks are skipped. out receives malloc'd AABBs the caller frees. Returns the
+// count (capped at outCapacity).
 int LIBMATTI_MC_Level_GetBlockCollisions(struct LIBMATTI_MC_Level *level, double minX, double minY, double minZ,
                                          double maxX, double maxY, double maxZ,
                                          LIBMATTI_MC_AABB **out, int outCapacity);

@@ -36,6 +36,15 @@ int LIBMATTI_MC_Minecraft_IsRunning(const LIBMATTI_MC_Minecraft *minecraft);
 // Java: public void destroy() - the shutdown path after the loop exits
 void LIBMATTI_MC_Minecraft_Destroy(LIBMATTI_MC_Minecraft *minecraft);
 
+// Starts the standalone game loop for the UI's world screen. The Rust UI
+// closes its own window first; this creates the native window and owns the
+// GameConfig for the lifetime of the loop. fullscreen is carried through from
+// the launcher/options so the new window keeps the requested mode; the world
+// fields are the Select World/Create New World metadata.
+int LIBMATTI_MC_Minecraft_RunWorld(int width, int height, int fullscreen, const char *username,
+                                   const char *worldName, int gameMode, int difficulty, int cheats,
+                                   int worldType, long long seed);
+
 // Java: public static Minecraft getInstance()
 LIBMATTI_MC_Minecraft *LIBMATTI_MC_Minecraft_GetInstance(void);
 

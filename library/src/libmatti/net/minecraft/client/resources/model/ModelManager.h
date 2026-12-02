@@ -35,6 +35,18 @@ LIBMATTI_MC_ModelManager *LIBMATTI_MC_ModelManager_New(LIBMATTI_MC_TextureAtlas 
 int LIBMATTI_MC_ModelManager_LoadModel(LIBMATTI_MC_ModelManager *manager, const char *resourceRoot,
                                        const char *modelId);
 
+// Java: ModelBakery.loadModel - parse a model from bytes and resolve its
+// parent chain through the provider. The provider returns a malloc'd JSON
+// buffer for a normalized model id ("minecraft:block/cube_all") and sets
+// *outLength; the manager frees it. Child textures and elements override the
+// parent values, exactly like BlockModel.Geometry.merge.
+typedef char *(*LIBMATTI_MC_ModelManager_JsonProvider)(void *userData, const char *modelId,
+                                                      size_t *outLength);
+int LIBMATTI_MC_ModelManager_LoadModelJson(LIBMATTI_MC_ModelManager *manager, const char *modelId,
+                                           const char *json, size_t jsonLength,
+                                           LIBMATTI_MC_ModelManager_JsonProvider provider,
+                                           void *userData);
+
 // Java: BakedModel registry access - NULL when the id was never loaded.
 const LIBMATTI_MC_QuadCollection *LIBMATTI_MC_ModelManager_GetModel(const LIBMATTI_MC_ModelManager *manager,
                                                                     const char *modelId);

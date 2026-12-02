@@ -12,13 +12,13 @@
 // Java: public static int alpha(int color)
 static inline int LIBMATTI_MC_ARGB_ALPHA(int color)
 {
-    return color >> 24;
+    return (color >> 24) & 0xFF;
 }
 
 // Java: public static int red(int color)
 static inline int LIBMATTI_MC_ARGB_RED(int color)
 {
-    return (color >> 0) & 0xFF;
+    return (color >> 16) & 0xFF;
 }
 
 // Java: public static int green(int color)
@@ -30,13 +30,13 @@ static inline int LIBMATTI_MC_ARGB_GREEN(int color)
 // Java: public static int blue(int color)
 static inline int LIBMATTI_MC_ARGB_BLUE(int color)
 {
-    return (color >> 16) & 0xFF;
+    return (color >> 0) & 0xFF;
 }
 
 // Java: public static int color(int alpha, int red, int green, int blue)
 static inline int LIBMATTI_MC_ARGB_Color(int alpha, int red, int green, int blue)
 {
-    return (alpha & 0xFF) << 24 | (blue & 0xFF) << 16 | (green & 0xFF) << 8 | (red & 0xFF);
+    return (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | (blue & 0xFF);
 }
 
 // Java: public static int colorFromFloat(float alpha, float red, float green, float blue)

@@ -99,7 +99,8 @@ function(matti_add_mod target)
         matti_embed_section(${target} "${MATTI_MANIFEST_SECTION}" "${ARG_MANIFEST}")
     else()
         # "FMLModType" tells the loader that the file is a mod on its own, without
-        # a META-INF/neoforge.mods.toml; "Automatic-Module-Name" is the mod id
+        # a META-INF/mattiforge.mods.toml (or legacy neoforge.mods.toml);
+        # "Automatic-Module-Name" is the mod id
         # when the file has no mod metadata.
         set(manifest "${CMAKE_CURRENT_BINARY_DIR}/${target}.MANIFEST.MF")
         file(WRITE "${manifest}"

@@ -27,6 +27,8 @@ set(MATTI_LAUNCHER_LIB_DIR "" CACHE PATH
         "Optional directory with libX11/libwayland/libGL runtime libraries to ship")
 option(MATTI_LAUNCHER_BUNDLE_LIBS
         "Collect X11/Wayland/GL runtime libraries next to the launcher" ON)
+set(MATTI_VANILLA_JAR "" CACHE FILEPATH
+        "Optional complete Minecraft client jar shipped with the first launcher download")
 
 function(matti_add_launcher)
     if(NOT MATTI_BUILD_LAUNCHER)
@@ -98,6 +100,36 @@ function(matti_add_launcher)
             VERBATIM)
 
     add_custom_target(launcher ALL DEPENDS "${_binary}")
+
+    if(MATTI_VANILLA_JAR)
+        if(EXISTS "${MATTI_VANILLA_JAR}")
+            add_custom_command(TARGET launcher POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/bin/assets"
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                            "${MATTI_VANILLA_JAR}"
+                            "${CMAKE_BINARY_DIR}/bin/assets/minecraft.jar"
+                    COMMENT "Bundling the Minecraft client jar"
+                    VERBATIM)
+            install(FILES "${MATTI_VANILLA_JAR}"
+                    DESTINATION ${CMAKE_INSTALL_DATADIR}/matticraft
+                    RENAME minecraft.jar)
+        else()
+            message(WARNING "MATTI_VANILLA_JAR does not exist: ${MATTI_VANILLA_JAR}")
+        endif()
+    endif()
+
+    if(TARGET matti_launcher_api)
+        add_dependencies(launcher matti_launcher_api)
+        add_custom_command(TARGET launcher POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/bin/lib"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "$<TARGET_FILE:matti_launcher_api>"
+                        "${CMAKE_BINARY_DIR}/bin/lib/${CMAKE_SHARED_LIBRARY_PREFIX}matti_launcher${CMAKE_SHARED_LIBRARY_SUFFIX}"
+                VERBATIM)
+        install(TARGETS matti_launcher_api
+                LIBRARY DESTINATION ${CMAKE_INSTALL_BINDIR}/lib
+                RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/lib)
+    endif()
 
     if(MATTI_LAUNCHER_LIB_DIR)
         if(EXISTS "${MATTI_LAUNCHER_LIB_DIR}")

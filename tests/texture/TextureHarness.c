@@ -185,6 +185,30 @@ static void make_fixture_pack(const char *root)
 
 
 
+static void check_argb_conversion(void)
+{
+    LIBMATTI_B3D_NativeImage *image = LIBMATTI_B3D_NativeImage_New(1, 1, 1);
+    CHECK(image != NULL);
+    if (image == NULL)
+        return;
+
+    int argb = (int) 0xFF123456u;
+    LIBMATTI_B3D_NativeImage_SetPixel(image, 0, 0, argb);
+    CHECK(LIBMATTI_B3D_NativeImage_GetPixel(image, 0, 0) == argb);
+    CHECK(LIBMATTI_MC_ARGB_RED(argb) == 0x12);
+    CHECK(LIBMATTI_MC_ARGB_GREEN(argb) == 0x34);
+    CHECK(LIBMATTI_MC_ARGB_BLUE(argb) == 0x56);
+    CHECK(LIBMATTI_MC_ARGB_ALPHA(argb) == 0xFF);
+    CHECK(LIBMATTI_MC_ARGB_AlphaFloat(argb) == 1.0f);
+    CHECK(LIBMATTI_MC_ARGB_Color(0xFF, 0x12, 0x34, 0x56) == argb);
+
+    // The NativeImage raster is little-endian RGBA; the pixel word is ABGR.
+    const unsigned char *bytes = (const unsigned char *) image->pixels;
+    CHECK(bytes[0] == 0x12 && bytes[1] == 0x34 && bytes[2] == 0x56 && bytes[3] == 0xFF);
+    CHECK(LIBMATTI_B3D_NativeImage_GetPixelABGR(image, 0, 0) == (int) 0xFF563412u);
+    LIBMATTI_B3D_NativeImage_Free(image);
+}
+
 static void check_sprite_pipeline(void)
 {
 
@@ -214,7 +238,7 @@ static void check_sprite_pipeline(void)
         CHECK(preparations->spriteCount == 3);
 
         CHECK(preparations->width >= 32);
-        CHECK(preparations->missing != NULL || preparations->spriteCount == 3);
+        CHECK(preparations->missing != NULL);
 
 
 
@@ -262,6 +286,7 @@ static void check_texture_manager(void)
 
 int main(void)
 {
+    check_argb_conversion();
     check_sprite_pipeline();
     check_texture_manager();
 

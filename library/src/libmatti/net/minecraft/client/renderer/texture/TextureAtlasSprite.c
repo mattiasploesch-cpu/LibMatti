@@ -252,8 +252,23 @@ LIBMATTI_MC_TextureAtlasSprite *LIBMATTI_MC_TextureAtlasSprite_New(LIBMATTI_MC_I
                                                                    int atlasWidth, int atlasHeight,
                                                                    int x, int y, int padding)
 {
+    if (atlas == NULL || contents == NULL)
+        return NULL;
+
     LIBMATTI_MC_TextureAtlasSprite *sprite = calloc(1, sizeof(LIBMATTI_MC_TextureAtlasSprite));
+    if (sprite == NULL)
+    {
+        LIBMATTI_MC_Identifier_Free(atlas);
+        LIBMATTI_MC_SpriteContents_Free(contents);
+        return NULL;
+    }
     sprite->atlas = LIBMATTI_MC_Identifier_FromNamespaceAndPath(atlas->namespace, atlas->path);
+    if (sprite->atlas == NULL)
+    {
+        free(sprite);
+        LIBMATTI_MC_SpriteContents_Free(contents);
+        return NULL;
+    }
     sprite->contents = contents;
     sprite->x = x + padding;
     sprite->y = y + padding;

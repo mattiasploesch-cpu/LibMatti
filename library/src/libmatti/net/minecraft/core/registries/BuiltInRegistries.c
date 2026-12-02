@@ -13,6 +13,7 @@
 #include "libmatti/net/minecraft/core/Registry.h"
 #include "libmatti/net/minecraft/core/registries/Registries.h"
 #include "libmatti/net/minecraft/server/bootstrap/VanillaBootstrap.h"
+#include "libmatti/net/minecraft/server/bootstrap/VanillaRegistries.h"
 #include "libmatti/net/neoforged/fml/ModLoader.h"
 #include "libmatti/net/neoforged/neoforge/registries/GameData.h"
 #include "libmatti/net/neoforged/neoforge/registries/RegistryManager.h"
@@ -1036,6 +1037,10 @@ static void create_contents(void)
         loader->ran = 1;
         (void) logger;
     }
+
+    // Java: the remaining vanilla static registrations (BlockEntityType, DataComponents,
+    // CreativeModeTabs and the id-only registries) run before freeze/validate.
+    LIBMATTI_MC_VanillaRegistries_RegisterAll();
 }
 
 // Java: private static void freeze() - REGISTRY.freeze(), then every registry

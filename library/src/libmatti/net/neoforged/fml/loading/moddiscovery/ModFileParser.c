@@ -35,12 +35,20 @@ LIBMATTI_NEOFORGESPI_IModFileInfo *LIBMATTI_FML_ModFileParser_ModsTomlParser(
                              LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile));
 
 // Java: var modsjson = modFile.getContents().get(JarModsDotTomlModFileReader.MODS_TOML);
-    LIBMATTI_FML_JarResource *modsjson =
-        LIBMATTI_FML_JarContents_Get(LIBMATTI_FML_ModFile_GetContents(modFile), LIBMATTI_FML_MODS_TOML);
+    LIBMATTI_FML_JarContents *contents = LIBMATTI_FML_ModFile_GetContents(modFile);
+    const char *modsTomlPath = LIBMATTI_FML_JarModsDotTomlModFileReader_ModsTomlPath(contents);
+    if (modsTomlPath == NULL)
+    {
+        LIBMATTI_ML_Logger_Warn(LOGGER(), &LIBMATTI_FML_MARKER_LOADING, "Mod file {} is missing {} or {} file",
+                                LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile),
+                                LIBMATTI_FML_MATTIFORGE_MODS_TOML, LIBMATTI_FML_NEOFORGE_MODS_TOML);
+        return NULL;
+    }
+    LIBMATTI_FML_JarResource *modsjson = LIBMATTI_FML_JarContents_Get(contents, modsTomlPath);
     if (modsjson == NULL)
     {
         LIBMATTI_ML_Logger_Warn(LOGGER(), &LIBMATTI_FML_MARKER_LOADING, "Mod file {} is missing {} file",
-                                LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile), LIBMATTI_FML_MODS_TOML);
+                                LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile), modsTomlPath);
         return NULL;
     }
 
@@ -51,7 +59,7 @@ LIBMATTI_NEOFORGESPI_IModFileInfo *LIBMATTI_FML_ModFileParser_ModsTomlParser(
     if (bytes == NULL)
     {
         LIBMATTI_ML_Logger_Error(LOGGER(), &LIBMATTI_FML_MARKER_LOADING, "Failed to read {} from {}",
-                                 LIBMATTI_FML_MODS_TOML, LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile));
+                                 modsTomlPath, LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile));
         return NULL;
     }
 
@@ -61,7 +69,7 @@ LIBMATTI_NEOFORGESPI_IModFileInfo *LIBMATTI_FML_ModFileParser_ModsTomlParser(
     if (config == NULL)
     {
         LIBMATTI_ML_Logger_Error(LOGGER(), &LIBMATTI_FML_MARKER_LOADING, "Failed to parse {} from {}: {}",
-                                 LIBMATTI_FML_MODS_TOML, LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile),
+                                 modsTomlPath, LIBMATTI_NEOFORGESPI_IModFile_GetFilePath(imodFile),
                                  LIBMATTI_NC_TomlParser_ErrorMessage(tomlParser));
         LIBMATTI_NC_TomlParser_Free(tomlParser);
         return NULL;

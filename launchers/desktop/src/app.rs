@@ -1,4 +1,7 @@
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::time::Duration;
 
 mod ui;
 
@@ -16,8 +19,10 @@ use launcher_core::profile::{Profile, PRESETS};
 use launcher_core::store::Store;
 use launcher_core::studio;
 use launcher_core::update::UpdateManifest;
+use launcher_core::vanilla::{self, VanillaJar};
 use launcher_core::{Error, Result};
 
+use crate::launcher_c;
 use crate::LauncherOptions;
 
 // NoRiskClient-inspired palette: near-black chrome, cool grey cards and one
@@ -37,6 +42,7 @@ const NAV_BG: Color32 = Color32::from_rgb(14, 14, 14);
 enum Tab {
     Home,
     Library,
+    Browse,
     Profiles,
     Mods,
     Studio,
@@ -51,9 +57,10 @@ enum Tab {
 }
 
 impl Tab {
-    const ALL: [Tab; 13] = [
+    const ALL: [Tab; 14] = [
         Tab::Home,
         Tab::Library,
+        Tab::Browse,
         Tab::Profiles,
         Tab::Mods,
         Tab::Studio,
@@ -71,6 +78,7 @@ impl Tab {
         match self {
             Tab::Home => "HOME",
             Tab::Library => "LIBRARY",
+            Tab::Browse => "BROWSE",
             Tab::Profiles => "PROFILES",
             Tab::Mods => "MODS",
             Tab::Studio => "STUDIO",
@@ -89,6 +97,7 @@ impl Tab {
         match self {
             Tab::Home => "Your world starts here",
             Tab::Library => "Game library",
+            Tab::Browse => "Resource browser",
             Tab::Profiles => "Profiles",
             Tab::Mods => "Mods",
             Tab::Studio => "Mod Studio",
@@ -107,6 +116,7 @@ impl Tab {
         match self {
             Tab::Home => "One profile, one click, the next world",
             Tab::Library => "Install a build or apply a delta update",
+            Tab::Browse => "Everything the pre-client baked, live from libmatti",
             Tab::Profiles => "Separate worlds, mods and renderer settings",
             Tab::Mods => "Installed files, manifests and the mod catalog",
             Tab::Studio => "Create, build and pack a mod with the MDK",
@@ -125,6 +135,7 @@ impl Tab {
         match self {
             Tab::Home => "⌂",
             Tab::Library => "▦",
+            Tab::Browse => "▧",
             Tab::Profiles => "▶",
             Tab::Mods => "▤",
             Tab::Studio => "⚒",
@@ -151,6 +162,218 @@ pub fn run_native(options: LauncherOptions) -> eframe::Result<()> {
         native,
         Box::new(move |cc| Ok(Box::new(LauncherApp::new(cc, options)))),
     )
+}
+
+struct LoadedResources {
+    vanilla_jar: Option<VanillaJar>,
+    vanilla_status: String,
+    resource_status: String,
+    resources: launcher_c::ResourceSnapshot,
+}
+
+enum ResourceRequest {
+    Initialize { root: PathBuf },
+    Reload { jar: Option<PathBuf> },
+    RebakeJson {
+        jar: Option<PathBuf>,
+        name: String,
+        json: String,
+    },
+    RebakeTexture {
+        jar: Option<PathBuf>,
+        name: String,
+        bytes: Option<Vec<u8>>,
+    },
+    UpdateJar { root: PathBuf },
+    FetchSongs { root: PathBuf },
+}
+
+enum ResourceEvent {
+    Progress(String, f32),
+    Ready(Box<LoadedResources>),
+    Failed(String),
+    SongsProgress(usize, usize, u64),
+    SongsReady(Vec<vanilla::SongAsset>, u64),
+    SongsFailed(String),
+}
+
+fn resource_worker(requests: Receiver<ResourceRequest>, events: Sender<ResourceEvent>) {
+    let mut current_jar: Option<VanillaJar> = None;
+    let mut current_vanilla_status = String::new();
+    while let Ok(request) = requests.recv() {
+        match request {
+            ResourceRequest::Initialize { root } => {
+                let _ = events.send(ResourceEvent::Progress(
+                    "Resolving the newest Mojang snapshot…".into(),
+                    0.05,
+                ));
+                let (jar, vanilla_status) = match vanilla::ensure(&root) {
+                    Ok(jar) => {
+                        let status = format!("{} ({})", jar.version, jar.source.label());
+                        (Some(jar), status)
+                    }
+                    Err(error) => (None, format!("vanilla jar unavailable: {error}")),
+                };
+                current_jar = jar.clone();
+                current_vanilla_status = vanilla_status.clone();
+                let _ = events.send(ResourceEvent::Progress(
+                    "Inflating the jar and decoding every resource into RAM…".into(),
+                    0.22,
+                ));
+                match crate::launcher_c::initialize(
+                    jar.as_ref().map(|jar| jar.path.as_path()),
+                ) {
+                    Ok(resource_status) => {
+                        let resources = crate::launcher_c::resources();
+                        let _ = events.send(ResourceEvent::Ready(Box::new(LoadedResources {
+                            vanilla_jar: jar,
+                            vanilla_status,
+                            resource_status,
+                            resources,
+                        })));
+                    }
+                    Err(error) => {
+                        let _ = events.send(ResourceEvent::Failed(format!(
+                            "pre-client: {error}"
+                        )));
+                    }
+                }
+            }
+            ResourceRequest::Reload { jar } => {
+                let _ = events.send(ResourceEvent::Progress(
+                    "Rebaking atlas, models and JSON…".into(),
+                    0.3,
+                ));
+                match crate::launcher_c::reload(jar.as_deref()) {
+                    Ok(resource_status) => {
+                        let resources = crate::launcher_c::resources();
+                        let _ = events.send(ResourceEvent::Ready(Box::new(LoadedResources {
+                            vanilla_jar: current_jar.clone(),
+                            vanilla_status: current_vanilla_status.clone(),
+                            resource_status,
+                            resources,
+                        })));
+                    }
+                    Err(error) => {
+                        let _ = events.send(ResourceEvent::Failed(format!(
+                            "pre-client: {error}"
+                        )));
+                    }
+                }
+            }
+            ResourceRequest::RebakeJson { jar, name, json } => {
+                let _ = events.send(ResourceEvent::Progress(
+                    "Applying edited JSON and rebaking the full resource set…".into(),
+                    0.3,
+                ));
+                let result = match jar.as_deref() {
+                    Some(_) => crate::launcher_c::rebootstrap_json(&name, &json),
+                    None => Err("no jar is loaded".to_string()),
+                };
+                match result {
+                    Ok(resource_status) => {
+                        let resources = crate::launcher_c::resources();
+                        let _ = events.send(ResourceEvent::Ready(Box::new(LoadedResources {
+                            vanilla_jar: current_jar.clone(),
+                            vanilla_status: current_vanilla_status.clone(),
+                            resource_status,
+                            resources,
+                        })));
+                    }
+                    Err(error) => {
+                        let _ = events.send(ResourceEvent::Failed(format!(
+                            "live JSON: {error}"
+                        )));
+                    }
+                }
+            }
+            ResourceRequest::RebakeTexture { jar, name, bytes } => {
+                let _ = events.send(ResourceEvent::Progress(
+                    "Applying the replacement texture and rebaking the atlas…".into(),
+                    0.3,
+                ));
+                let result = match jar.as_deref() {
+                    Some(_) => crate::launcher_c::rebootstrap_texture(&name, bytes.as_deref()),
+                    None => Err("no jar is loaded".to_string()),
+                };
+                match result {
+                    Ok(resource_status) => {
+                        let resources = crate::launcher_c::resources();
+                        let _ = events.send(ResourceEvent::Ready(Box::new(LoadedResources {
+                            vanilla_jar: current_jar.clone(),
+                            vanilla_status: current_vanilla_status.clone(),
+                            resource_status,
+                            resources,
+                        })));
+                    }
+                    Err(error) => {
+                        let _ = events.send(ResourceEvent::Failed(format!(
+                            "live texture: {error}"
+                        )));
+                    }
+                }
+            }
+            ResourceRequest::FetchSongs { root } => {
+                match vanilla::fetch_songs(&root, |done, total, bytes| {
+                    let _ = events.send(ResourceEvent::SongsProgress(done, total, bytes));
+                }) {
+                    Ok(library) => {
+                        let _ = events.send(ResourceEvent::SongsReady(
+                            library.songs,
+                            library.bytes,
+                        ));
+                    }
+                    Err(error) => {
+                        let _ = events.send(ResourceEvent::SongsFailed(error.to_string()));
+                    }
+                }
+            }
+            ResourceRequest::UpdateJar { root } => {
+                let _ = events.send(ResourceEvent::Progress(
+                    "Downloading the newest Mojang client jar…".into(),
+                    0.08,
+                ));
+                match vanilla::update_latest(&root) {
+                    Ok(jar) => {
+                        let vanilla_status = format!(
+                            "{} · SHA-1 verified · {}",
+                            jar.version,
+                            jar.path.display()
+                        );
+                        current_jar = Some(jar.clone());
+                        current_vanilla_status = vanilla_status.clone();
+                        let _ = events.send(ResourceEvent::Progress(
+                            "Rebaking every resource from the new jar…".into(),
+                            0.28,
+                        ));
+                        match crate::launcher_c::initialize(Some(jar.path.as_path())) {
+                            Ok(resource_status) => {
+                                let resources = crate::launcher_c::resources();
+                                let _ = events.send(ResourceEvent::Ready(Box::new(
+                                    LoadedResources {
+                                        vanilla_jar: Some(jar),
+                                        vanilla_status,
+                                        resource_status,
+                                        resources,
+                                    },
+                                )));
+                            }
+                            Err(error) => {
+                                let _ = events.send(ResourceEvent::Failed(format!(
+                                    "pre-client: {error}"
+                                )));
+                            }
+                        }
+                    }
+                    Err(error) => {
+                        let _ = events.send(ResourceEvent::Failed(format!(
+                            "Vanilla update failed: {error}"
+                        )));
+                    }
+                }
+            }
+        }
+    }
 }
 
 struct LauncherApp {
@@ -180,6 +403,27 @@ struct LauncherApp {
     max_frames: Option<u64>,
     catalog: Option<ModCatalog>,
     catalog_status: String,
+    resource_status: String,
+    resources: launcher_c::ResourceSnapshot,
+    vanilla_jar: Option<VanillaJar>,
+    vanilla_status: String,
+    resource_atlas: Option<egui::TextureHandle>,
+    resource_previews: HashMap<String, egui::TextureHandle>,
+    texture_swap_bytes: Vec<u8>,
+    texture_swap_preview: Option<egui::TextureHandle>,
+    texture_swap_preview_serial: u64,
+    texture_swap_pending_name: Option<String>,
+    songs: Vec<vanilla::SongAsset>,
+    songs_bytes: u64,
+    songs_status: String,
+    songs_loading: bool,
+    songs_progress: f32,
+    loader_requests: Sender<ResourceRequest>,
+    loader_events: Receiver<ResourceEvent>,
+    loading: bool,
+    loading_status: String,
+    loading_progress: f32,
+    loading_started: std::time::Instant,
     catalog_query: String,
     catalog_tag: String,
     studio: Option<studio::StudioProject>,
@@ -237,6 +481,21 @@ impl LauncherApp {
             )
         });
         let crash_url_text = store.settings.crash_upload_url.clone().unwrap_or_default();
+        // The jar download and the C resource bake can take seconds. Keep them
+        // off the UI thread so the loading screen keeps animating.
+        let (loader_requests, request_rx) = mpsc::channel();
+        let (event_tx, loader_events) = mpsc::channel();
+        let store_root = store.root().to_path_buf();
+        std::thread::spawn(move || resource_worker(request_rx, event_tx));
+        let _ = loader_requests.send(ResourceRequest::Initialize { root: store_root });
+        let vanilla_jar = None;
+        let vanilla_status = "Waiting for the vanilla jar…".to_string();
+        let resource_status = "Pre-client starting in the background…".to_string();
+        let resources = launcher_c::ResourceSnapshot {
+            state: launcher_c::PRECLIENT_BAKING_TEXTURES,
+            phase: "starting the resource pipeline".into(),
+            ..launcher_c::ResourceSnapshot::default()
+        };
 
         let crash_dir = store.root().join(logs::CRASH_DIR);
         if let Some(profile) = draft.as_ref() {
@@ -266,6 +525,27 @@ impl LauncherApp {
             game_status: String::new(),
             catalog: None,
             catalog_status: "Load the catalog to list modules from mods.json".into(),
+            resource_status,
+            resources,
+            vanilla_jar,
+            vanilla_status,
+            resource_atlas: None,
+            resource_previews: HashMap::new(),
+            texture_swap_bytes: Vec::new(),
+            texture_swap_preview: None,
+            texture_swap_preview_serial: 0,
+            texture_swap_pending_name: None,
+            songs: Vec::new(),
+            songs_bytes: 0,
+            songs_status: "Asset-index songs are not loaded yet".into(),
+            songs_loading: false,
+            songs_progress: 0.0,
+            loader_requests,
+            loader_events,
+            loading: true,
+            loading_status: "Preparing the resource pipeline…".into(),
+            loading_progress: 0.02,
+            loading_started: std::time::Instant::now(),
             catalog_query: String::new(),
             catalog_tag: String::new(),
             studio: None,
@@ -293,12 +573,301 @@ impl LauncherApp {
     }
 
     fn ensure_textures(&mut self, ctx: &egui::Context) {
+        if self.loading {
+            return;
+        }
+        let mut loaded = false;
         if self.background.is_none() {
             self.background = ui::assets::background(ctx);
+            loaded = true;
         }
         if self.skin.is_none() {
             self.skin = ui::assets::steve(ctx);
+            loaded = true;
         }
+        let _ = loaded;
+    }
+
+    fn ensure_browse_textures(&mut self, ctx: &egui::Context) {
+        if self.loading {
+            return;
+        }
+        if self.resource_atlas.is_none() {
+            if let Some(texture) = crate::launcher_c::atlas_texture() {
+                self.resource_atlas = Some(ui::assets::from_texture(
+                    ctx,
+                    "preclient-atlas",
+                    texture,
+                    egui::TextureOptions::NEAREST,
+                ));
+            }
+        }
+    }
+
+    // Only the texture cell currently painted asks the C cache for pixels. The
+    // virtualized browse grid therefore uploads exactly the visible window.
+    fn texture_preview(
+        &mut self,
+        ctx: &egui::Context,
+        texture: &launcher_c::TextureResource,
+    ) -> Option<&egui::TextureHandle> {
+        if self.loading {
+            return None;
+        }
+        if !self.resource_previews.contains_key(&texture.name) {
+            // Keep the GPU cache bounded while the user scrolls through the jar.
+            if self.resource_previews.len() >= 192 {
+                self.resource_previews.clear();
+            }
+            if let Some(data) = crate::launcher_c::texture_at(texture.index) {
+                let handle = ui::assets::from_texture(
+                    ctx,
+                    &format!("preclient-texture-{}", texture.index),
+                    data,
+                    egui::TextureOptions::LINEAR,
+                );
+                self.resource_previews.insert(texture.name.clone(), handle);
+            }
+        }
+        self.resource_previews.get(&texture.name)
+    }
+
+    fn refresh_resources(&mut self) {
+        // During a bake/reload the worker owns the C-side arrays. Poll only the
+        // phase until the Ready event has installed the finished snapshot.
+        let snapshot = if self.loading {
+            crate::launcher_c::progress()
+        } else {
+            crate::launcher_c::resources()
+        };
+        self.resources = snapshot;
+        if self.loading {
+            // The C pre-client runs on the worker thread but publishes its
+            // current phase continuously. Poll it while the initialize call
+            // blocks so the loading screen always says what is being done.
+            if !self.resources.phase.is_empty() {
+                self.loading_status = self.resources.phase.clone();
+            }
+            let elapsed = self.loading_started.elapsed().as_secs_f32();
+            let creep = (0.04 + elapsed * 0.035).min(0.95);
+            self.loading_progress = self.loading_progress.max(creep);
+        }
+    }
+
+    fn start_loading(&mut self, status: impl Into<String>) {
+        self.loading = true;
+        self.loading_status = status.into();
+        self.loading_progress = 0.03;
+        self.loading_started = std::time::Instant::now();
+        self.resource_atlas = None;
+        self.resource_previews.clear();
+        self.background = None;
+        self.skin = None;
+    }
+
+    fn reload_resources(&mut self, _ctx: &egui::Context) {
+        self.start_loading("Rebaking texture atlases and every model…");
+        let _ = self.loader_requests.send(ResourceRequest::Reload {
+            jar: self.vanilla_jar.as_ref().map(|jar| jar.path.clone()),
+        });
+    }
+
+    fn rebake_json(&mut self, name: String, json: String) {
+        self.start_loading(format!("Rebaking {name} and dependent resources…"));
+        let _ = self.loader_requests.send(ResourceRequest::RebakeJson {
+            jar: self.vanilla_jar.as_ref().map(|jar| jar.path.clone()),
+            name,
+            json,
+        });
+    }
+
+    fn load_texture_swap_file(&mut self, ctx: &egui::Context, path: &Path) {
+        let is_png = path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("png"));
+        if !is_png {
+            self.ui.texture_swap_status = "The replacement must be a PNG file".into();
+            return;
+        }
+        let bytes = match std::fs::read(path) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                self.ui.texture_swap_status = format!("Could not read {}: {error}", path.display());
+                return;
+            }
+        };
+        if bytes.is_empty() || bytes.len() > 64 * 1024 * 1024 {
+            self.ui.texture_swap_status =
+                "The PNG is empty or larger than the 64 MiB texture limit".into();
+            return;
+        }
+        let serial = self.texture_swap_preview_serial;
+        self.texture_swap_preview_serial = serial.saturating_add(1);
+        let cache_name = format!("texture-swap-preview-{serial}");
+        let Some(texture) = crate::launcher_c::load_texture_memory(&cache_name, &bytes) else {
+            self.ui.texture_swap_status = "The PNG could not be decoded".into();
+            return;
+        };
+        self.texture_swap_preview = Some(ui::assets::from_texture(
+            ctx,
+            &cache_name,
+            texture,
+            egui::TextureOptions::NEAREST,
+        ));
+        self.texture_swap_bytes = bytes;
+        self.ui.texture_swap_file_path = path.display().to_string();
+        self.ui.texture_swap_status = format!(
+            "Loaded {} · {} bytes · choose a jar texture and apply",
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .unwrap_or("texture.png"),
+            self.texture_swap_bytes.len()
+        );
+    }
+
+    fn rebake_texture(&mut self, name: String, bytes: Option<Vec<u8>>) {
+        let action = if bytes.is_some() {
+            "Replacing the texture"
+        } else {
+            "Restoring the jar texture"
+        };
+        self.start_loading(format!("{action} {name} and rebaking the atlas…"));
+        self.texture_swap_preview = None;
+        self.texture_swap_pending_name = Some(name.clone());
+        let _ = self.loader_requests.send(ResourceRequest::RebakeTexture {
+            jar: self.vanilla_jar.as_ref().map(|jar| jar.path.clone()),
+            name,
+            bytes,
+        });
+    }
+
+    fn poll_resource_events(&mut self, ctx: &egui::Context) {
+        while let Ok(event) = self.loader_events.try_recv() {
+            match event {
+                ResourceEvent::Progress(status, progress) => {
+                    self.loading_status = status;
+                    self.loading_progress = progress.clamp(0.0, 1.0);
+                }
+                ResourceEvent::Ready(loaded) => {
+                    self.vanilla_jar = loaded.vanilla_jar;
+                    if !loaded.vanilla_status.is_empty() {
+                        self.vanilla_status = loaded.vanilla_status;
+                    }
+                    self.resource_status = loaded.resource_status;
+                    self.resources = loaded.resources;
+                    self.loading = false;
+                    self.loading_progress = 1.0;
+                    self.resource_atlas = None;
+                    self.resource_previews.clear();
+                    self.background = None;
+                    self.skin = None;
+                    if let Some(name) = self.texture_swap_pending_name.take() {
+                        self.texture_swap_preview = None;
+                        self.ui.texture_swap_status = format!(
+                            "Rebaked {name} live · the atlas and every model use the new pixels"
+                        );
+                    }
+                    self.ensure_textures(ctx);
+                    ctx.request_repaint();
+                }
+                ResourceEvent::Failed(error) => {
+                    self.loading = false;
+                    self.resource_status = error.clone();
+                    self.loading_status = error.clone();
+                    if let Some(name) = self.texture_swap_pending_name.take() {
+                        self.ui.texture_swap_status = format!("Texture swap for {name} failed: {error}");
+                    }
+                    self.status = error;
+                    ctx.request_repaint();
+                }
+                ResourceEvent::SongsProgress(done, total, bytes) => {
+                    self.songs_progress = if total == 0 {
+                        0.0
+                    } else {
+                        done as f32 / total as f32
+                    };
+                    self.songs_status =
+                        format!("Downloading songs {done}/{total} · {:.1} MiB", bytes as f64 / 1_048_576.0);
+                    ctx.request_repaint();
+                }
+                ResourceEvent::SongsReady(songs, bytes) => {
+                    self.songs_loading = false;
+                    self.songs_progress = 1.0;
+                    self.songs_bytes = bytes;
+                    self.songs = songs;
+                    self.songs_status = format!(
+                        "{} songs · {:.1} MiB in RAM",
+                        self.songs.len(),
+                        bytes as f64 / 1_048_576.0
+                    );
+                    ctx.request_repaint();
+                }
+                ResourceEvent::SongsFailed(error) => {
+                    self.songs_loading = false;
+                    self.songs_status = format!("Songs unavailable: {error}");
+                    ctx.request_repaint();
+                }
+            }
+        }
+    }
+
+    fn fetch_songs(&mut self) {
+        if self.songs_loading {
+            return;
+        }
+        self.songs_loading = true;
+        self.songs_progress = 0.0;
+        self.songs_status = "Resolving Mojang's asset index…".into();
+        let _ = self.loader_requests.send(ResourceRequest::FetchSongs {
+            root: self.store.root().to_path_buf(),
+        });
+    }
+
+    fn loading_screen(&self, ctx: &egui::Context) {
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(BG))
+            .show(ctx, |ui| {
+                let rect = ui.max_rect();
+                ui.painter().circle_filled(
+                    rect.center() - egui::vec2(0.0, 150.0),
+                    180.0,
+                    egui::Color32::from_rgba_unmultiplied(79, 142, 255, 18),
+                );
+                ui.vertical_centered(|ui| {
+                    ui.add_space((rect.height() * 0.28).max(80.0));
+                    ui.label(
+                        RichText::new("MATTICRAFT")
+                            .size(12.0)
+                            .strong()
+                            .color(ACCENT),
+                    );
+                    ui.add_space(10.0);
+                    ui.add(egui::Spinner::new().size(54.0).color(ACCENT));
+                    ui.add_space(22.0);
+                    ui.label(
+                        RichText::new("Loading the complete game resources")
+                            .size(26.0)
+                            .strong()
+                            .color(Color32::WHITE),
+                    );
+                    ui.add_space(6.0);
+                    ui.label(RichText::new(&self.loading_status).size(13.0).color(MUTED));
+                    ui.add_space(18.0);
+                    ui.add_sized(
+                        [420.0, 22.0],
+                        egui::ProgressBar::new(self.loading_progress)
+                            .fill(ACCENT)
+                            .text(format!("{:.0}%", self.loading_progress * 100.0)),
+                    );
+                    ui.add_space(12.0);
+                    ui.label(
+                        RichText::new("Everything is inflated and decoded in RAM")
+                            .size(11.0)
+                            .color(MUTED),
+                    );
+                });
+            });
     }
 
     fn select_profile(&mut self, id: &str) {
@@ -390,6 +959,17 @@ impl LauncherApp {
     }
 
     fn play_with_args(&mut self, extra: &[String]) {
+        // A second game process fights the first for the GPU and the fullscreen
+        // surface: both drop to single-digit frame rates and the presentations
+        // flicker over each other. Enter on Home (the page shortcut) and a
+        // focused Play button both fire, so the running child is authoritative.
+        self.poll_child();
+        if self.child.is_some() {
+            self.status = "The game is already running".into();
+            self.ui
+                .info("Already running", "A game process from this launcher is still open.");
+            return;
+        }
         if self.draft.is_none() {
             self.status = "Create a profile before launching".into();
             self.ui.warn("No profile", "Create a profile before launching the game.");
@@ -408,7 +988,16 @@ impl LauncherApp {
         }
         let account = self.store.active_account().cloned();
         match LaunchPlan::prepare(&profile, &self.store.settings, account.as_ref(), extra) {
-            Ok(plan) => match plan.spawn() {
+            Ok(mut plan) => {
+                // The game process loads the real block atlas/models from the
+                // same verified Mojang jar the launcher pre-client used.
+                if let Some(jar) = &self.vanilla_jar {
+                    plan.env.push((
+                        "MATTI_VANILLA_JAR".to_string(),
+                        jar.path.display().to_string(),
+                    ));
+                }
+                match plan.spawn() {
                 Ok(child) => {
                     self.child_pid = Some(child.id());
                     self.status = format!("Running {} (pid {})", profile.name, child.id());
@@ -417,8 +1006,9 @@ impl LauncherApp {
                         self.max_frames = Some(self.frames + 1);
                     }
                 }
-                Err(error) => self.status = error.to_string(),
-            },
+                    Err(error) => self.status = error.to_string(),
+                }
+            }
             Err(error) => self.status = error.to_string(),
         }
     }
@@ -552,6 +1142,14 @@ impl LauncherApp {
                 self.update_manifest = None;
             }
         }
+    }
+
+    fn update_vanilla_jar(&mut self, _ctx: &egui::Context) {
+        self.start_loading("Fetching Mojang's newest snapshot…");
+        self.vanilla_status = "Fetching Mojang's newest snapshot…".into();
+        let _ = self.loader_requests.send(ResourceRequest::UpdateJar {
+            root: self.store.root().to_path_buf(),
+        });
     }
 
     fn refresh_game_versions(&mut self) {
@@ -1851,6 +2449,14 @@ impl LauncherApp {
     }
 }
 
+impl Drop for LauncherApp {
+    fn drop(&mut self) {
+        if !self.loading {
+            crate::launcher_c::shutdown();
+        }
+    }
+}
+
 impl eframe::App for LauncherApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_child();
@@ -1860,6 +2466,13 @@ impl eframe::App for LauncherApp {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
             ctx.request_repaint();
+        }
+        self.poll_resource_events(ctx);
+        self.refresh_resources();
+        if self.loading {
+            self.loading_screen(ctx);
+            ctx.request_repaint_after(Duration::from_millis(50));
+            return;
         }
         ui::shell::show(self, ctx);
     }

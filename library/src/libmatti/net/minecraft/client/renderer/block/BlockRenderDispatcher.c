@@ -1,10 +1,3 @@
-
-
-
-
-
-
-
 #include "libmatti/net/minecraft/client/renderer/block/BlockRenderDispatcher.h"
 
 #include "libmatti/cpw/modlauncher/LogManager.h"
@@ -50,6 +43,34 @@ const LIBMATTI_MC_QuadCollection *LIBMATTI_MC_BlockRenderDispatcher_GetBlockMode
     return dispatcher->modelForBlock(dispatcher->modelUserdata, LIBMATTI_MC_BlockState_GetBlock(state));
 }
 
+void LIBMATTI_MC_BlockRenderDispatcher_RenderBatchedModel(
+    LIBMATTI_MC_BlockRenderDispatcher *dispatcher,
+    const LIBMATTI_MC_BlockState *state,
+    const LIBMATTI_MC_QuadCollection *model,
+    const LIBMATTI_MC_BlockPos *pos,
+    struct LIBMATTI_MC_BlockAndTintGetter *level,
+    int checkSides,
+    void (*sink)(void *userdata, int corner, const float vertexPos[3],
+                 const LIBMATTI_MC_BakedQuad *quad, float r, float g, float b, int lightmap),
+    void *sinkUserdata)
+{
+    if (dispatcher == NULL || model == NULL)
+        return;
+
+    // Java: tesselateBlock - the AO decision over the options flag, the block's
+    // light emission and the model's useAmbientOcclusion flag.
+    const LIBMATTI_MC_Block *block = LIBMATTI_MC_BlockState_GetBlock(state);
+    int lightEmission = block != NULL && block->properties != NULL ? block->properties->lightEmission : 0;
+    int useAO = dispatcher->ambientOcclusion && lightEmission == 0;
+
+    if (useAO)
+        LIBMATTI_MC_ModelBlockRenderer_TesselateWithAO(
+            dispatcher->modelRenderer, level, model, state, pos, checkSides, sink, sinkUserdata);
+    else
+        LIBMATTI_MC_ModelBlockRenderer_TesselateWithoutAO(
+            dispatcher->modelRenderer, level, model, state, pos, checkSides, sink, sinkUserdata);
+}
+
 void LIBMATTI_MC_BlockRenderDispatcher_RenderBatched(
     LIBMATTI_MC_BlockRenderDispatcher *dispatcher,
     const LIBMATTI_MC_BlockState *state,
@@ -62,19 +83,6 @@ void LIBMATTI_MC_BlockRenderDispatcher_RenderBatched(
 {
     const LIBMATTI_MC_QuadCollection *model =
         LIBMATTI_MC_BlockRenderDispatcher_GetBlockModel(dispatcher, state);
-    if (model == NULL)
-        return;
-
-// Java: tesselateBlock - the AO decision over the options flag, the block's
-    // light emission and the model's useAmbientOcclusion flag.
-    const LIBMATTI_MC_Block *block = LIBMATTI_MC_BlockState_GetBlock(state);
-    int lightEmission = block != NULL && block->properties != NULL ? block->properties->lightEmission : 0;
-    int useAO = dispatcher->ambientOcclusion && lightEmission == 0;
-
-    if (useAO)
-        LIBMATTI_MC_ModelBlockRenderer_TesselateWithAO(
-            dispatcher->modelRenderer, level, model, state, pos, checkSides, sink, sinkUserdata);
-    else
-        LIBMATTI_MC_ModelBlockRenderer_TesselateWithoutAO(
-            dispatcher->modelRenderer, level, model, state, pos, checkSides, sink, sinkUserdata);
+    LIBMATTI_MC_BlockRenderDispatcher_RenderBatchedModel(
+        dispatcher, state, model, pos, level, checkSides, sink, sinkUserdata);
 }

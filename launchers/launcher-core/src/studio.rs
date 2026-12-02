@@ -405,7 +405,7 @@ fn run(mut command: Command, action: &str) -> Result<()> {
 fn write_mod_toml(resources: &Path, metadata: &ModMetadata) -> Result<()> {
     let meta_inf = resources.join("META-INF");
     std::fs::create_dir_all(&meta_inf)?;
-    let path = meta_inf.join("neoforge.mods.toml");
+    let path = meta_inf.join("mattiforge.mods.toml");
     if path.is_file() {
         return Ok(());
     }
@@ -437,17 +437,13 @@ fn c_identifier(id: &str) -> String {
 fn source_template(metadata: &ModMetadata) -> String {
     let symbol = c_identifier(&metadata.id);
     format!(
-        "#include \"libmatti/cpw/modlauncher/LogManager.h\"\n\
-         #include \"libmatti/net/neoforged/fml/javafmlmod/FMLModContainer.h\"\n\n\
-         void {symbol}_init(const LIBMATTI_FML_FMLModContainer_ConstructorArgs *args)\n\
+        "#include \"libmatti/mod.h\"\n\n\
+         MATTI_MOD({symbol})\n\
          {{\n\
-         \x20   LIBMATTI_ML_Logger_Info(LIBMATTI_ML_LogManager_GetLogger(), NULL,\n\
-         \x20       \"{id}: loaded for %s\",\n\
-         \x20       args->dist == LIBMATTI_DIST_CLIENT ? \"the client\" : \"the dedicated server\");\n\
+         \x20   (void) args;\n\
          }}\n"
         ,
-        symbol = symbol,
-        id = metadata.id
+        symbol = symbol
     )
 }
 
@@ -491,7 +487,7 @@ mod tests {
         assert!(project.root.join("metadata.matti").is_file());
         assert!(project.root.join("CMakeLists.txt").is_file());
         assert!(project.root.join("src/studio_mod.c").is_file());
-        assert!(project.root.join("resources/META-INF/neoforge.mods.toml").is_file());
+        assert!(project.root.join("resources/META-INF/mattiforge.mods.toml").is_file());
         let _ = std::fs::remove_dir_all(root);
     }
 

@@ -81,9 +81,9 @@ void LIBMATTI_MC_Camera_SetRotation(LIBMATTI_MC_Camera *camera, float yRot, floa
     // = RY(PI - yRot) * RX(-xRot). RotateAxis PRE-multiplies (q = axisQ * q),
     // so the pitch about X goes in FIRST and the yaw about Y LAST - the yaw
     // must sit on the LEFT of the product (the outermost world-space turn).
-    // The previous order (yaw first, pitch second) built RX*RY instead, which
-    // pitches around the WORLD X axis: at yaw 90/270 the pitch vanished and
-    // the horizon rolled to the side when looking down.
+    // Positive xRot is downward in Entity.turn; the NEGATIVE X rotation is
+    // what makes the camera forward/up vectors agree with the raycast. The
+    // old +xRot reversed both the mouse and the hand basis.
     LIBMATTI_JOML_Quaternionf_Identity(&camera->rotation);
     LIBMATTI_JOML_Quaternionf_RotateAxis(&camera->rotation,
                                          -xRot * ((float) M_PI / 180.0f), 1.0f, 0.0f, 0.0f);

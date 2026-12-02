@@ -55,6 +55,24 @@ bool LIBMATTI_MC_LocalPlayer_HasForwardImpulse(const LIBMATTI_MC_LocalPlayer *lo
 // (the position/rotation anchors; the physics lands with P5.3)
 void LIBMATTI_MC_LocalPlayer_Tick(LIBMATTI_MC_LocalPlayer *localPlayer);
 
+struct LIBMATTI_MC_WorldRenderer;
+
+// Java: LocalPlayer.aiStep -> LivingEntity.travel - one movement tick: the input
+// acceleration in the yaw plane, the jump impulse, gravity, the collide move
+// against the block shapes and the fall-distance bookkeeping.
+//
+// Java applies gravity every tick, including while standing on the ground (the
+// delta stays around -0.0784); zeroing it on the ground made onGround sticky,
+// so the player kept "standing" after walking off a ledge. Moving the walk into
+// this function keeps it callable from a harness instead of only from the
+// client loop.
+// `blockFriction` is the friction of the block below (0.6 default, 0.98 ice);
+// `worldRenderer` may be NULL - when set, the destination chunk is generated
+// before the step so the player never steps into an unloaded (air) chunk.
+void LIBMATTI_MC_LocalPlayer_Travel(LIBMATTI_MC_LocalPlayer *localPlayer,
+                                    const LIBMATTI_MC_Input *presses, float blockFriction,
+                                    struct LIBMATTI_MC_WorldRenderer *worldRenderer);
+
 #ifdef __cplusplus
 }
 #endif

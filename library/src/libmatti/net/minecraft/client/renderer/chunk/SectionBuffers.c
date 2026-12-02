@@ -31,6 +31,8 @@ void LIBMATTI_MC_SectionBuffers_Free(LIBMATTI_MC_SectionBuffers *buffers)
         LIBMATTI_B3D_GpuBuffer_Free(buffers->vertexBuffer);
     if (buffers->indexBuffer != NULL)
         LIBMATTI_B3D_GpuBuffer_Free(buffers->indexBuffer);
+    if (buffers->vao != 0)
+        LIBMATTI_GL_glDeleteVertexArrays(1, &buffers->vao);
     free(buffers);
 }
 

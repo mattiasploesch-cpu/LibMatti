@@ -21,6 +21,9 @@ typedef struct LIBMATTI_MC_SectionBuffers
 // Java: private int indexCount / VertexFormat.IndexType indexType
     int indexCount;
     LIBMATTI_B3D_VertexFormat_IndexType indexType;
+// Java: the RenderPass owns the VAO; the port caches it per section so a
+    // frame does not delete/recreate the vertex-array object for every draw.
+    unsigned int vao;
 } LIBMATTI_MC_SectionBuffers;
 
 // Java: public SectionBuffers(GpuBuffer, @Nullable GpuBuffer, int, IndexType)

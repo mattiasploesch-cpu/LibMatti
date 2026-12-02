@@ -7,6 +7,7 @@
 
 #include "libmatti/net/minecraft/util/Mth.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -253,7 +254,14 @@ static int expand(LIBMATTI_MC_Stitcher *stitcher, Holder *holder)
         stitcher->storageY = l;
     }
 
-    region_add(region, holder);
+    if (!region_add(region, holder))
+    {
+        if (getenv("MATTI_ATLAS_DEBUG") != NULL)
+            fprintf(stderr, "[ATLAS] expanded region rejected sprite '%s' (%dx%d) in %dx%d\n",
+                    holder->entry.name, holder->width, holder->height, region->width, region->height);
+        free(region);
+        return 0;
+    }
 
     if (stitcher->storageCount == stitcher->storageCapacity)
     {
@@ -287,6 +295,10 @@ int LIBMATTI_MC_Stitcher_Stitch(LIBMATTI_MC_Stitcher *stitcher)
     {
         if (!add_to_storage(stitcher, &sorted[i]))
         {
+            if (getenv("MATTI_ATLAS_DEBUG") != NULL)
+                fprintf(stderr, "[ATLAS] stitch failed at %zu/%zu: '%s' %dx%d (atlas %d/%d)\n",
+                        i, stitcher->holderCount, sorted[i].entry.name, sorted[i].width,
+                        sorted[i].height, stitcher->maxWidth, stitcher->maxHeight);
             free(sorted);
             return 0;
         }

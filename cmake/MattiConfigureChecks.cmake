@@ -163,6 +163,11 @@ endif()
 # compiler's search path outside a nix-shell. Probe the profiles and the store
 # before the package lookup and the header check, so a fresh build tree works
 # without a cache from another machine.
+if(MATTI_ZLIB_INCLUDE_DIR AND NOT EXISTS "${MATTI_ZLIB_INCLUDE_DIR}/zlib.h")
+    message(STATUS "Ignoring stale zlib include directory: ${MATTI_ZLIB_INCLUDE_DIR}")
+    unset(MATTI_ZLIB_INCLUDE_DIR CACHE)
+endif()
+
 if(NOT EXISTS "${ZLIB_INCLUDE_DIR}/zlib.h")
     file(GLOB _matti_zlib_dev_includes "/nix/store/*zlib*-dev/include")
     find_path(MATTI_ZLIB_INCLUDE_DIR
@@ -178,14 +183,19 @@ if(ZLIB_INCLUDE_DIR AND EXISTS "${ZLIB_INCLUDE_DIR}/zlib.h")
     set(CMAKE_REQUIRED_INCLUDES "${ZLIB_INCLUDE_DIR}")
 endif()
 
+# ZLIB_FOUND is computed from the current compiler/library paths; never keep a
+# value from a previous configure (the store path may have been collected).
+unset(ZLIB_FOUND CACHE)
 find_package(ZLIB QUIET)
 
 # NixOS splits zlib into a dev output (zlib.h, no lib/) and a library output
 # (lib/libz.so). find_package(ZLIB) sees only the header through
 # CMAKE_PREFIX_PATH and then reports "not found" for the library. Recover the
 # matching library from the store so a fresh configure (CMakePresets) works
-# without hard-coding a store hash.
-if(NOT ZLIB_FOUND AND ZLIB_INCLUDE_DIR MATCHES "^/nix/store/")
+# without hard-coding a store hash. The header is often reached through a
+# profile symlink (e.g. /run/current-system/sw/include), so checking for a
+# literal /nix/store prefix is not enough on NixOS.
+if(NOT ZLIB_FOUND AND (MATTI_IS_NIXOS OR ZLIB_INCLUDE_DIR MATCHES "^/nix/store/"))
     # The matching library output of the same zlib derivation: strip the -dev
     # suffix from the directory that holds zlib.h. Do not pick a random store
     # libz.so (a 32-bit build may come first in the glob).
@@ -193,7 +203,9 @@ if(NOT ZLIB_FOUND AND ZLIB_INCLUDE_DIR MATCHES "^/nix/store/")
     string(REGEX REPLACE "-dev$" "" _matti_zlib_prefix "${_matti_zlib_prefix}")
     set(_matti_zlib_library "${_matti_zlib_prefix}/lib/libz.so")
     if(NOT EXISTS "${_matti_zlib_library}")
-        file(GLOB _matti_zlib_candidates "/nix/store/*-zlib-*/lib/libz.so")
+        # Match the real zlib package name. A broader *-zlib-* glob also
+        # matches wrapper/test outputs such as ...-matti-zlib-test.
+        file(GLOB _matti_zlib_candidates "/nix/store/*-zlib-[0-9]*/lib/libz.so")
         set(_matti_zlib_library "")
         foreach(_matti_candidate IN LISTS _matti_zlib_candidates)
             if(NOT EXISTS "${_matti_candidate}")

@@ -95,6 +95,19 @@ static int is_outside_bounds(const LIBMATTI_B3D_NativeImage *image, int x, int y
     return x < 0 || x >= image->width || y < 0 || y >= image->height;
 }
 
+// Java: ARGB.fromABGR - the native word is ABGR on little endian, the public
+// accessors expose the classic ARGB int.
+static int argb_from_abgr(int abgr)
+{
+    return (abgr & 0xFF00FF00) | ((abgr & 0x00FF0000) >> 16) | ((abgr & 0x000000FF) << 16);
+}
+
+// Java: ARGB.toABGR - the reverse mapping for the pixel stores.
+static int abgr_from_argb(int argb)
+{
+    return (argb & 0xFF00FF00) | ((argb & 0x00FF0000) >> 16) | ((argb & 0x000000FF) << 16);
+}
+
 // Java: public int getPixelABGR(int x, int y)
 int LIBMATTI_B3D_NativeImage_GetPixelABGR(const LIBMATTI_B3D_NativeImage *image, int x, int y)
 {
@@ -114,23 +127,13 @@ void LIBMATTI_B3D_NativeImage_SetPixelABGR(LIBMATTI_B3D_NativeImage *image, int 
 // Java: public int getPixel(int x, int y) { return ARGB.fromABGR(getPixelABGR(x, y)); }
 int LIBMATTI_B3D_NativeImage_GetPixel(const LIBMATTI_B3D_NativeImage *image, int x, int y)
 {
-    int abgr = LIBMATTI_B3D_NativeImage_GetPixelABGR(image, x, y);
-// Java: ARGB.fromABGR - ABGR int to ARGB int
-    int a = (abgr >> 24) & 0xFF;
-    int r = (abgr >> 16) & 0xFF;
-    int g = (abgr >> 8) & 0xFF;
-    int b = abgr & 0xFF;
-    return a << 24 | r << 16 | g << 8 | b;
+    return argb_from_abgr(LIBMATTI_B3D_NativeImage_GetPixelABGR(image, x, y));
 }
 
 // Java: public void setPixel(int x, int y, int argb) { setPixelABGR(x, y, ARGB.toABGR(argb)); }
 void LIBMATTI_B3D_NativeImage_SetPixel(LIBMATTI_B3D_NativeImage *image, int x, int y, int argb)
 {
-    int a = (argb >> 24) & 0xFF;
-    int r = (argb >> 16) & 0xFF;
-    int g = (argb >> 8) & 0xFF;
-    int b = argb & 0xFF;
-    LIBMATTI_B3D_NativeImage_SetPixelABGR(image, x, y, a << 24 | b << 16 | g << 8 | r);
+    LIBMATTI_B3D_NativeImage_SetPixelABGR(image, x, y, abgr_from_argb(argb));
 }
 
 // Java: public int[] getPixelsABGR()
@@ -151,14 +154,7 @@ int *LIBMATTI_B3D_NativeImage_GetPixels(const LIBMATTI_B3D_NativeImage *image)
     if (pixels == NULL)
         return NULL;
     for (int i = 0; i < image->width * image->height; i++)
-    {
-        int abgr = pixels[i];
-        int a = (abgr >> 24) & 0xFF;
-        int r = (abgr >> 16) & 0xFF;
-        int g = (abgr >> 8) & 0xFF;
-        int b = abgr & 0xFF;
-        pixels[i] = a << 24 | r << 16 | g << 8 | b;
-    }
+        pixels[i] = argb_from_abgr(pixels[i]);
     return pixels;
 }
 
@@ -171,18 +167,8 @@ LIBMATTI_B3D_NativeImage *LIBMATTI_B3D_NativeImage_MappedCopy(const LIBMATTI_B3D
         return NULL;
     for (int i = 0; i < image->width * image->height; i++)
     {
-        int abgr = (int) image->pixels[i];
-        int a = (abgr >> 24) & 0xFF;
-        int r = (abgr >> 16) & 0xFF;
-        int g = (abgr >> 8) & 0xFF;
-        int b = abgr & 0xFF;
-        int argb = a << 24 | r << 16 | g << 8 | b;
-        int mapped = operator_(argb);
-        int ma = (mapped >> 24) & 0xFF;
-        int mr = (mapped >> 16) & 0xFF;
-        int mg = (mapped >> 8) & 0xFF;
-        int mb = mapped & 0xFF;
-        copy->pixels[i] = (uint32_t) (ma << 24 | mb << 16 | mg << 8 | mr);
+        int mapped = operator_(argb_from_abgr((int) image->pixels[i]));
+        copy->pixels[i] = (uint32_t) abgr_from_argb(mapped);
     }
     return copy;
 }

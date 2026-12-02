@@ -5,6 +5,7 @@
 //! the default path opens the egui window.
 
 pub mod app;
+pub mod launcher_c;
 
 use std::path::PathBuf;
 

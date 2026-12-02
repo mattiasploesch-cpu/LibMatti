@@ -21,6 +21,7 @@ pub mod server;
 pub mod store;
 pub mod studio;
 pub mod update;
+pub mod vanilla;
 
 pub use account::{Account, AccountKind};
 pub use game::GameRelease;

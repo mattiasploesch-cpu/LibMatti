@@ -24,11 +24,14 @@ static const char *TERRAIN_VERT =
     "out vec4 vtxColor;\n"
     "out vec2 vtxUv0;\n"
     "out vec2 vtxUv2;\n"
+    "out vec3 vtxWorldPos;\n"
     "void main() {\n"
-    "    gl_Position = mvp * vec4(position + origin, 1.0);\n"
+    "    vec3 worldPos = position + origin;\n"
+    "    gl_Position = mvp * vec4(worldPos, 1.0);\n"
     "    vtxColor = color;\n"
     "    vtxUv0 = uv0;\n"
     "    vtxUv2 = uv2;\n"
+    "    vtxWorldPos = worldPos;\n"
     "}\n";
 
 // Java: block.fsh - the atlas sample multiplied by the vertex colour (the
@@ -38,10 +41,19 @@ static const char *TERRAIN_FRAG =
     "in vec4 vtxColor;\n"
     "in vec2 vtxUv0;\n"
     "in vec2 vtxUv2;\n"
+    "in vec3 vtxWorldPos;\n"
     "uniform sampler2D Sampler0;\n"
+    "uniform int alphaCutout;\n"
+    "uniform vec3 cameraPos;\n"
+    "uniform vec3 fogColor;\n"
+    "uniform vec2 fogRange;\n"
     "out vec4 fragColor;\n"
     "void main() {\n"
-    "    fragColor = texture(Sampler0, vtxUv0) * vtxColor;\n"
+    "    vec4 block = texture(Sampler0, vtxUv0) * vtxColor;\n"
+    "    if (alphaCutout != 0 && block.a < 0.5) discard;\n"
+    "    float distance = length(vtxWorldPos - cameraPos);\n"
+    "    float fog = clamp((distance - fogRange.x) / max(fogRange.y - fogRange.x, 1.0), 0.0, 1.0);\n"
+    "    fragColor = mix(block, vec4(fogColor, 1.0), fog);\n"
     "}\n";
 
 static int compile_ok(unsigned int shader, const char *label)
@@ -113,4 +125,26 @@ unsigned int LIBMATTI_MC_SectionShader_Compile(int *mvpLocation, int *originLoca
     if (useTextureLocation != NULL)
         *useTextureLocation = LIBMATTI_GL_glGetUniformLocation(program, "useTexture");
     return program;
+}
+
+void LIBMATTI_MC_SectionShader_SetAlphaCutout(unsigned int program, int enabled)
+{
+    if (program == 0)
+        return;
+    LIBMATTI_GL_glUseProgram(program);
+    LIBMATTI_GL_glUniform1i(LIBMATTI_GL_glGetUniformLocation(program, "alphaCutout"), enabled ? 1 : 0);
+}
+
+void LIBMATTI_MC_SectionShader_ConfigureFog(unsigned int program, float cameraX, float cameraY,
+                                            float cameraZ, float red, float green, float blue,
+                                            float start, float end)
+{
+    if (program == 0)
+        return;
+    LIBMATTI_GL_glUseProgram(program);
+    LIBMATTI_GL_glUniform3f(LIBMATTI_GL_glGetUniformLocation(program, "cameraPos"),
+                            cameraX, cameraY, cameraZ);
+    LIBMATTI_GL_glUniform3f(LIBMATTI_GL_glGetUniformLocation(program, "fogColor"),
+                            red, green, blue);
+    LIBMATTI_GL_glUniform2f(LIBMATTI_GL_glGetUniformLocation(program, "fogRange"), start, end);
 }

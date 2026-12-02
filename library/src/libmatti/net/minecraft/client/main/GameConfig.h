@@ -59,6 +59,12 @@ typedef struct LIBMATTI_MC_GameConfig
     LIBMATTI_MC_GameConfigGameData game;
     const char *quickPlayLogPath;
     const char *quickPlayWorld;
+// Port extension: the Select World metadata carried into the native loop.
+    int worldType;
+    long long worldSeed;
+    int gameMode;
+    int difficulty;
+    int cheats;
 } LIBMATTI_MC_GameConfig;
 
 #endif

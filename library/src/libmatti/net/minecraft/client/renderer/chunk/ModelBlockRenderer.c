@@ -103,7 +103,7 @@ float LIBMATTI_MC_BlockElementFace_GetCornerV(const float uv[4], int corner)
 // selection pick u0/v0 or u1/v1 - exactly the identity mapping.
 void LIBMATTI_MC_ModelBlockRenderer_BakeCubeFace(LIBMATTI_MC_Direction facing,
                                                  float blockX, float blockY, float blockZ,
-                                                 const float spriteUv[4],
+                                                 const float spriteUv[4], int light,
                                                  LIBMATTI_MC_ModelQuad *outQuad)
 {
     if (facing < 0 || facing > 5)
@@ -121,5 +121,5 @@ void LIBMATTI_MC_ModelBlockRenderer_BakeCubeFace(LIBMATTI_MC_Direction facing,
         outQuad->uv[corner][0] = spriteUv[0] + (spriteUv[2] - spriteUv[0]) * elementU;
         outQuad->uv[corner][1] = spriteUv[1] + (spriteUv[3] - spriteUv[1]) * elementV;
     }
-    outQuad->light = 0;
+    outQuad->light = light;
 }

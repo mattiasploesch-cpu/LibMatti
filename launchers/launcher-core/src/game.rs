@@ -99,18 +99,24 @@ fn is_game_artifact(name: &str, platform: &str, arch: &str) -> bool {
     if !name.starts_with("Matticraft-") || name.contains("Launcher") {
         return false;
     }
-    if !name.contains(&format!("-{platform}-")) {
+    let linux_arch = if arch == "arm64" { "aarch64" } else { arch };
+    let portable_arch = if arch == "x86_64" { "x64" } else { arch };
+    let appimage_suffix = match arch {
+        "x86_64" => "-x86_64.AppImage",
+        "arm64" => "-aarch64.AppImage",
+        _ => "",
+    };
+    let is_appimage = platform == "linux" && !appimage_suffix.is_empty() && name.ends_with(appimage_suffix);
+    if !name.contains(&format!("-{platform}-")) && !is_appimage {
         return false;
     }
-    let linux_arch = if arch == "arm64" { "aarch64" } else { arch };
     match platform {
         "linux" => {
             name.ends_with(&format!("-linux-{linux_arch}.tar.zst"))
                 || name.ends_with(&format!("-linux-{arch}.tar.gz"))
                 || name.ends_with(&format!("-portable-linux-{arch}.zip"))
-                || name.ends_with(&format!("-{arch}.AppImage"))
-                || name.ends_with("-x86_64.AppImage")
-                || name.ends_with("-aarch64.AppImage")
+                || name.ends_with(&format!("-portable-linux-{portable_arch}.zip"))
+                || is_appimage
         }
         "windows" => {
             (arch == "x86_64" && name.contains("-windows-x64."))

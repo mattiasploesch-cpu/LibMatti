@@ -538,16 +538,23 @@ static double collide_axis(int axis, const LIBMATTI_MC_AABB *box, LIBMATTI_MC_AA
         if (box_max(shape, axisB) <= box_min(box, axisB) + COLLIDE_EPSILON
             || box_min(shape, axisB) >= box_max(box, axisB) - COLLIDE_EPSILON)
             continue;
-// Java: the positive walk - the nearest shape face ahead of box.max(axis)
+// Java: the positive walk - only a shape entirely ahead of box.max(axis)
+        // clips. Without this side test a block behind the player (same Y/Z)
+        // produced a negative clip and teleported the entity backwards through
+        // the block behind it.
         if (movement > 0.0)
         {
+            if (box_max(box, axis) > box_min(shape, axis) + COLLIDE_EPSILON)
+                continue;
             double d2 = box_min(shape, axis) - box_max(box, axis);
             if (d2 >= -COLLIDE_EPSILON)
                 movement = fmin(movement, d2);
         }
         else if (movement < 0.0)
         {
-// Java: the negative walk - the nearest face behind box.min(axis)
+// Java: the negative walk - only a shape entirely behind box.min(axis)
+            if (box_min(box, axis) < box_max(shape, axis) - COLLIDE_EPSILON)
+                continue;
             double d3 = box_max(shape, axis) - box_min(box, axis);
             if (d3 <= COLLIDE_EPSILON)
                 movement = fmax(movement, d3);

@@ -48,6 +48,13 @@ LIBMATTI_MC_CompiledSectionMesh *LIBMATTI_MC_SectionCompiler_Compile(
     const LIBMATTI_MC_SectionCompiler *compiler, const LIBMATTI_MC_SectionPos *pos,
     const LIBMATTI_MC_RenderSectionRegion *region, LIBMATTI_MC_SectionBufferBuilderPack *pack);
 
+// CPU-only variant used by the multi-threaded initial bake. The returned mesh
+// owns copies of the vertex/index bytes and can be uploaded on the render
+// thread later.
+LIBMATTI_MC_CpuSectionMesh *LIBMATTI_MC_SectionCompiler_CompileCpu(
+    const LIBMATTI_MC_SectionCompiler *compiler, const LIBMATTI_MC_SectionPos *pos,
+    const LIBMATTI_MC_RenderSectionRegion *region, LIBMATTI_MC_SectionBufferBuilderPack *pack);
+
 #ifdef __cplusplus
 }
 #endif

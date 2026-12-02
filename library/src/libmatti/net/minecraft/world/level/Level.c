@@ -7,6 +7,7 @@
 #include "libmatti/net/minecraft/world/level/Level.h"
 
 #include "libmatti/net/minecraft/world/level/block/state/BlockBehaviour.h"
+#include "libmatti/net/minecraft/world/level/block/state/BlockShapes.h"
 
 #include "libmatti/net/minecraft/core/BlockPos.h"
 #include "libmatti/net/minecraft/server/bootstrap/VanillaBlocks.h"
@@ -19,6 +20,43 @@
 static int64_t chunk_key(int chunkX, int chunkZ)
 {
     return LIBMATTI_MC_ChunkPos_AsLong(chunkX, chunkZ);
+}
+
+static uint32_t chunk_hash(int64_t key)
+{
+    uint64_t x = (uint64_t) key;
+    x ^= x >> 33;
+    x *= 0xff51afd7ed558ccdULL;
+    x ^= x >> 33;
+    return (uint32_t) x;
+}
+
+// Java: LongOpenHashMap's rehash - rebuild the key -> chunk-index table after
+// the chunk array changes shape. Chunk updates are rare (a streaming window
+// touches at most a few hundred chunks), so rebuilding eagerly is cheap.
+static void rebuild_chunk_index(LIBMATTI_MC_Level *level)
+{
+    free(level->chunkHash);
+    level->chunkHash = NULL;
+    level->chunkHashCapacity = 0;
+    if (level->chunkCount == 0)
+        return;
+
+    int capacity = 16;
+    while (capacity < level->chunkCount * 2)
+        capacity <<= 1;
+    level->chunkHash = calloc((size_t) capacity, sizeof(*level->chunkHash));
+    if (level->chunkHash == NULL)
+        return;
+
+    level->chunkHashCapacity = capacity;
+    for (int i = 0; i < level->chunkCount; i++)
+    {
+        uint32_t slot = chunk_hash(level->chunks[i].packedPos) & (uint32_t) (capacity - 1);
+        while (level->chunkHash[slot] != 0)
+            slot = (slot + 1) & (uint32_t) (capacity - 1);
+        level->chunkHash[slot] = i + 1;
+    }
 }
 
 LIBMATTI_MC_Level *LIBMATTI_MC_Level_New(int minY, int height, const char *dimension, bool isClientSide)
@@ -39,6 +77,19 @@ LIBMATTI_MC_LevelHeightAccessor LIBMATTI_MC_Level_GetHeightAccessor(struct LIBMA
 LIBMATTI_MC_LevelChunk *LIBMATTI_MC_Level_GetChunk(struct LIBMATTI_MC_Level *level, int chunkX, int chunkZ)
 {
     int64_t key = chunk_key(chunkX, chunkZ);
+    if (level->chunkHash != NULL)
+    {
+        uint32_t mask = (uint32_t) (level->chunkHashCapacity - 1);
+        uint32_t slot = chunk_hash(key) & mask;
+        while (level->chunkHash[slot] != 0)
+        {
+            int index = level->chunkHash[slot] - 1;
+            if (level->chunks[index].packedPos == key)
+                return level->chunks[index].chunk;
+            slot = (slot + 1) & mask;
+        }
+        return NULL;
+    }
     for (int i = 0; i < level->chunkCount; i++)
     {
         if (level->chunks[i].packedPos == key)
@@ -67,6 +118,16 @@ void LIBMATTI_MC_Level_SetChunk(struct LIBMATTI_MC_Level *level, LIBMATTI_MC_Lev
     level->chunks[level->chunkCount].packedPos = key;
     level->chunks[level->chunkCount].chunk = chunk;
     level->chunkCount++;
+    if (level->chunkHash == NULL || level->chunkCount * 2 > level->chunkHashCapacity)
+        rebuild_chunk_index(level);
+    else
+    {
+        uint32_t mask = (uint32_t) (level->chunkHashCapacity - 1);
+        uint32_t slot = chunk_hash(key) & mask;
+        while (level->chunkHash[slot] != 0)
+            slot = (slot + 1) & mask;
+        level->chunkHash[slot] = level->chunkCount;
+    }
 }
 
 LIBMATTI_MC_LevelChunk *LIBMATTI_MC_Level_GetChunkAt(struct LIBMATTI_MC_Level *level, const LIBMATTI_MC_BlockPos *pos)
@@ -86,13 +147,45 @@ bool LIBMATTI_MC_Level_HasChunk(struct LIBMATTI_MC_Level *level, int chunkX, int
     return LIBMATTI_MC_Level_GetChunk(level, chunkX, chunkZ) != NULL;
 }
 
+bool LIBMATTI_MC_Level_RemoveChunk(struct LIBMATTI_MC_Level *level, int chunkX, int chunkZ)
+{
+    int64_t key = chunk_key(chunkX, chunkZ);
+    for (int i = 0; i < level->chunkCount; i++)
+    {
+        if (level->chunks[i].packedPos != key)
+            continue;
+        LIBMATTI_MC_LevelChunk_Free(level->chunks[i].chunk);
+        memmove(&level->chunks[i], &level->chunks[i + 1],
+                (size_t) (level->chunkCount - i - 1) * sizeof(level->chunks[0]));
+        level->chunkCount--;
+        rebuild_chunk_index(level);
+        return true;
+    }
+    return false;
+}
+
+// Java: public FluidState getFluidState(BlockPos)
+LIBMATTI_MC_FluidState LIBMATTI_MC_Level_GetFluidState(struct LIBMATTI_MC_Level *level, const LIBMATTI_MC_BlockPos *pos)
+{
+    if (level == NULL || pos == NULL)
+        return LIBMATTI_MC_FluidState_Empty();
+    return LIBMATTI_MC_FluidState_FromBlockState(LIBMATTI_MC_Level_GetBlockState(level, pos));
+}
+
 LIBMATTI_MC_BlockState *LIBMATTI_MC_Level_GetBlockState(struct LIBMATTI_MC_Level *level, const LIBMATTI_MC_BlockPos *pos)
 {
 // Java: VOID_AIR outside the valid bounds
     if (!LIBMATTI_MC_Level_IsInValidBounds(level, pos))
         return LIBMATTI_MC_Block_DefaultBlockState(LIBMATTI_MC_VanillaBlocks_GetByName("VOID_AIR"));
 
-    LIBMATTI_MC_LevelChunk *chunk = LIBMATTI_MC_Level_GetChunkAt(level, pos);
+// Read paths must not create chunks: collision scans at the streaming edge
+    // used to instantiate empty chunks (and could leave invisible blockers
+    // behind). Missing chunks read as air, like an unloaded client chunk.
+    LIBMATTI_MC_LevelChunk *chunk = LIBMATTI_MC_LevelReader_GetChunk(
+        level,
+        LIBMATTI_MC_SectionPos_BlockToSectionCoord(LIBMATTI_MC_Vec3i_GetX(&pos->base)),
+        LIBMATTI_MC_SectionPos_BlockToSectionCoord(LIBMATTI_MC_Vec3i_GetZ(&pos->base)),
+        false);
     if (chunk == NULL)
         return LIBMATTI_MC_Block_DefaultBlockState(LIBMATTI_MC_VanillaBlocks_AIR());
     return LIBMATTI_MC_LevelChunk_GetBlockState(chunk, pos);
@@ -337,9 +430,8 @@ int LIBMATTI_MC_Level_GetEntitiesInBox(struct LIBMATTI_MC_Level *level, double m
 
 // ---------------------------------------------------------------------------
 // Java: CollisionGetter - the block-collision scan. The BlockCollisions iterator
-// walks every position the box overlaps and yields the collision shapes; the
-// port yields full-block AABBs (the VoxelShape port collapses to cubes) for
-// every state with properties.hasCollision set (air rides the same gate).
+// walks every position the box overlaps and yields the state's collision shape
+// boxes; a stair yields its slab and step, a fence its post and rails.
 // ---------------------------------------------------------------------------
 int LIBMATTI_MC_Level_GetBlockCollisions(struct LIBMATTI_MC_Level *level, double minX, double minY, double minZ,
                                          double maxX, double maxY, double maxZ,
@@ -372,11 +464,33 @@ int LIBMATTI_MC_Level_GetBlockCollisions(struct LIBMATTI_MC_Level *level, double
                 const LIBMATTI_MC_Block *block = (const LIBMATTI_MC_Block *) LIBMATTI_MC_BlockState_GetBlock(state);
                 if (block == NULL || block->properties == NULL || !block->properties->hasCollision)
                     continue;
-// Java: the shape yields its bounding boxes; the full block is the
-                // unit cube of the position
-                LIBMATTI_MC_AABB *shape = LIBMATTI_MC_AABB_New(x, y, z, x + 1.0, y + 1.0, z + 1.0);
-                if (shape != NULL)
-                    out[found++] = shape;
+// Java: fluids and air never yield a collision shape. Without this gate the
+                // water volumes act as invisible cubes the player cannot walk through.
+                if (block->properties->isAir || block->properties->liquid)
+                    continue;
+// Java: BlockCollisions yields every box of the state's collision shape,
+                // moved from block-local into world space
+                LIBMATTI_MC_VoxelShape shape = LIBMATTI_MC_BlockShapes_Collision(state);
+                int boxCount = LIBMATTI_MC_VoxelShape_GetBoxCount(&shape);
+                const LIBMATTI_MC_AABB *boxes = LIBMATTI_MC_VoxelShape_GetBoxes(&shape);
+                for (int b = 0; b < boxCount && found < outCapacity; b++)
+                {
+                    LIBMATTI_MC_AABB *hit =
+                        LIBMATTI_MC_AABB_New(boxes[b].minX + x, boxes[b].minY + y, boxes[b].minZ + z,
+                                             boxes[b].maxX + x, boxes[b].maxY + y, boxes[b].maxZ + z);
+                    if (hit == NULL)
+                        continue;
+// Java: BlockCollisions yields only the shapes that actually intersect the
+                    // query box. Without this filter the floored sweep bounds handed
+                    // back touching neighbours, and noCollision reported a collision
+                    // for the block the entity is only standing on.
+                    if (!LIBMATTI_MC_AABB_Intersects6(hit, minX, minY, minZ, maxX, maxY, maxZ))
+                    {
+                        free(hit);
+                        continue;
+                    }
+                    out[found++] = hit;
+                }
             }
         }
     }
@@ -398,6 +512,7 @@ void LIBMATTI_MC_Level_Free(struct LIBMATTI_MC_Level *level)
     for (int i = 0; i < level->chunkCount; i++)
         LIBMATTI_MC_LevelChunk_Free(level->chunks[i].chunk);
     free(level->chunks);
+    free(level->chunkHash);
     free(level->entities);
     free(level);
 }

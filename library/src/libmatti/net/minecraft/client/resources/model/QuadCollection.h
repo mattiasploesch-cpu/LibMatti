@@ -22,6 +22,11 @@ typedef struct LIBMATTI_MC_QuadCollection
 // Java: Map<Direction, List<BakedQuad>> culledFaces - indexed by ordinal.
     size_t culledCounts[6];
     LIBMATTI_MC_BakedQuad *culledFaces[6];
+// The chunk layer the baked textures require. The model loader derives it
+    // from the sprite alpha (CUTOUT when any texture has transparent pixels);
+    // SOLID is the opaque default. The section compiler keeps the water/lava
+    // translucent override separate.
+    int renderLayer;
 } LIBMATTI_MC_QuadCollection;
 
 // Java: QuadCollection.Builder.addUnculledFace(BakedQuad) - copies the quad in.

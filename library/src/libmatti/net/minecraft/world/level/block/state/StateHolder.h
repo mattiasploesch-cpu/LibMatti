@@ -4,8 +4,8 @@
 
 
 
-#ifndef MATTICRAFT_MC_BLOCKSTATE_STATEHOLDER_H
-#define MATTICRAFT_MC_BLOCKSTATE_STATEHOLDER_H
+#ifndef LIBMATTI_MC_BLOCKSTATE_STATEHOLDER_H
+#define LIBMATTI_MC_BLOCKSTATE_STATEHOLDER_H
 
 #include "libmatti/net/minecraft/world/level/block/state/properties/Property.h"
 

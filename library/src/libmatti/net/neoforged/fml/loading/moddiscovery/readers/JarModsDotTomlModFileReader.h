@@ -10,8 +10,13 @@
 #include "libmatti/net/neoforged/neoforgespi/locating/IModFileReader.h"
 #include "libmatti/net/neoforged/neoforgespi/locating/ModFileDiscoveryAttributes.h"
 
+// MattiForge's own metadata name. The loader also accepts the NeoForge name
+// below, so existing mods keep working.
+#define LIBMATTI_FML_MATTIFORGE_MODS_TOML "META-INF/mattiforge.mods.toml"
 // Java: public static final String MODS_TOML = "META-INF/neoforge.mods.toml"
-#define LIBMATTI_FML_MODS_TOML "META-INF/neoforge.mods.toml"
+#define LIBMATTI_FML_NEOFORGE_MODS_TOML "META-INF/neoforge.mods.toml"
+// The canonical name new mods should use.
+#define LIBMATTI_FML_MODS_TOML LIBMATTI_FML_MATTIFORGE_MODS_TOML
 // Java: public static final String MANIFEST = "META-INF/MANIFEST.MF"
 #define LIBMATTI_FML_MODS_TOML_MANIFEST "META-INF/MANIFEST.MF"
 
@@ -29,6 +34,11 @@ LIBMATTI_NEOFORGESPI_IModFileInfo *LIBMATTI_FML_JarModsDotTomlModFileReader_Mani
 // Java: public static IModFile.Type getModType(JarContents jar) - 1 if present
 int LIBMATTI_FML_JarModsDotTomlModFileReader_GetModType(LIBMATTI_FML_JarContents *jar,
                                                        LIBMATTI_NEOFORGESPI_IModFile_Type *out);
+
+// Returns the metadata entry this jar carries: mattiforge.mods.toml first,
+// then the NeoForge name for backwards compatibility; NULL if neither exists.
+const char *LIBMATTI_FML_JarModsDotTomlModFileReader_ModsTomlPath(
+    const LIBMATTI_FML_JarContents *contents);
 
 // Java: the reader singleton, used as an IModFileReader
 LIBMATTI_NEOFORGESPI_IModFileReader *LIBMATTI_FML_JarModsDotTomlModFileReader_AsReader(void);

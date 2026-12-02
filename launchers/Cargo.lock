@@ -1535,8 +1535,6 @@ dependencies = [
  "num-traits",
  "png",
  "tiff",
- "zune-core",
- "zune-jpeg",
 ]
 
 [[package]]
@@ -1670,6 +1668,7 @@ dependencies = [
  "ring",
  "serde",
  "serde_json",
+ "sha1",
  "time",
  "ureq",
 ]
@@ -1680,8 +1679,8 @@ version = "0.1.0"
 dependencies = [
  "eframe",
  "egui",
- "image",
  "launcher-core",
+ "libloading",
 ]
 
 [[package]]

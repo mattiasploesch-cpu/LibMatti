@@ -4,17 +4,19 @@ use egui::{Align, Color32, FontId, Layout, RichText, Stroke, Vec2};
 use super::data::{self, COSMETICS, FAQ, NEWS, SERVERS, SHORTCUTS, TIPS};
 use super::icons::{self, Icon};
 use super::state::{
-    ConfirmAction, CosmeticCategory, LibraryFilter, LogLevel, NewsCategory, ProfileLayout,
-    SettingsSection,
+    BrowseFilter, ConfirmAction, CosmeticCategory, LibraryFilter, LogLevel, NewsCategory,
+    ProfileLayout, SettingsSection,
 };
 use super::theme::{Theme, ThemePreset};
 use super::widgets;
 use crate::app::{LauncherApp, Tab};
+use crate::launcher_c;
 
 pub fn show(app: &mut LauncherApp, ui: &mut egui::Ui) {
     match app.tab {
         Tab::Home => home(app, ui),
         Tab::Library => library(app, ui),
+        Tab::Browse => browse(app, ui),
         Tab::Profiles => profiles(app, ui),
         Tab::Mods => mods(app, ui),
         Tab::Studio => studio_page(app, ui),
@@ -1232,6 +1234,39 @@ fn downloads(app: &mut LauncherApp, ui: &mut egui::Ui) {
         },
     );
     ui.add_space(10.0);
+    egui::Frame::NONE
+        .fill(theme.surface_variant)
+        .stroke(Stroke::new(1.0, theme.outline))
+        .corner_radius(egui::CornerRadius::same(16))
+        .inner_margin(egui::Margin::same(16))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    widgets::label(ui, &theme, "VANILLA CLIENT JAR", theme.primary, 9.5, true);
+                    ui.label(
+                        RichText::new(
+                            app.vanilla_jar
+                                .as_ref()
+                                .map(|jar| format!("Minecraft {}", jar.version))
+                                .unwrap_or_else(|| "No jar available".into()),
+                        )
+                        .font(theme.subheading())
+                        .strong()
+                        .color(theme.on_surface),
+                    );
+                    ui.label(RichText::new(&app.vanilla_status).font(theme.small()).color(theme.on_surface_variant));
+                    if let Some(jar) = &app.vanilla_jar {
+                        ui.label(RichText::new(jar.path.display().to_string()).font(theme.micro()).color(theme.faint));
+                    }
+                });
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if widgets::primary_button(ui, &theme, "Update jar", Some(Icon::Download)).clicked() {
+                        app.update_vanilla_jar(ui.ctx());
+                    }
+                });
+            });
+        });
+    ui.add_space(12.0);
     ui.columns(2, |columns| {
         columns[0].label(RichText::new("ACTIVE GAME DOWNLOADS").font(Theme::display_font(11.0)).color(theme.primary));
         if app.ui.downloads.is_empty() {
@@ -1552,12 +1587,850 @@ fn privacy_settings(app: &mut LauncherApp, ui: &mut egui::Ui) {
     }
 }
 
+fn browse(app: &mut LauncherApp, ui: &mut egui::Ui) {
+    app.ensure_browse_textures(ui.ctx());
+    let theme = app.theme;
+    widgets::page_header(
+        ui,
+        &theme,
+        "PRE-CLIENT / RESOURCES",
+        "Resource browser",
+        "Everything the pre-client baked, live from libmatti",
+        |ui| {
+            if widgets::secondary_button(ui, &theme, "Rebake resources", Some(Icon::Refresh)).clicked() {
+                app.reload_resources(ui.ctx());
+            }
+        },
+    );
+    let resources = app.resources.clone();
+    let state_color = if resources.ready() {
+        theme.success
+    } else if resources.state == crate::launcher_c::PRECLIENT_FAILED {
+        theme.error
+    } else {
+        theme.warning
+    };
+    ui.add_space(12.0);
+    egui::Frame::NONE
+        .fill(theme.surface_variant)
+        .stroke(Stroke::new(1.0, theme.outline))
+        .corner_radius(egui::CornerRadius::same(18))
+        .inner_margin(egui::Margin::same(18))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    widgets::label(ui, &theme, "PRE-CLIENT SESSION", theme.primary, 9.5, true);
+                    ui.label(
+                        RichText::new(if resources.phase.is_empty() {
+                            "Waiting for the resource pipeline"
+                        } else {
+                            resources.phase.as_str()
+                        })
+                        .font(theme.subheading())
+                        .strong()
+                        .color(theme.on_surface),
+                    );
+                    ui.label(
+                        RichText::new("The atlas, block models and UI textures live in the same C-owned session. The frontend only uploads the handoff.")
+                            .font(theme.small())
+                            .color(theme.on_surface_variant),
+                    );
+                });
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    widgets::badge(ui, &theme, resources.state_label(), state_color);
+                });
+            });
+        });
+    ui.add_space(12.0);
+    ui.columns(4, |columns| {
+        let atlas_value = resources
+            .atlas
+            .as_ref()
+            .map(|atlas| format!("{} × {}", atlas.width, atlas.height))
+            .unwrap_or_else(|| "none".into());
+        widgets::stat(&mut columns[0], &theme, &atlas_value, "atlas", Icon::Grid);
+        widgets::stat(&mut columns[1], &theme, &resources.sprites.len().to_string(), "sprites", Icon::Layers);
+        widgets::stat(&mut columns[2], &theme, &resources.models.len().to_string(), "models", Icon::Box);
+        widgets::stat(&mut columns[3], &theme, &resources.textures.len().to_string(), "textures", Icon::Palette);
+    });
+    if let Some(jar) = &resources.jar {
+        ui.add_space(8.0);
+        egui::Frame::NONE
+            .fill(theme.card)
+            .stroke(Stroke::new(1.0, theme.outline))
+            .corner_radius(egui::CornerRadius::same(14))
+            .inner_margin(egui::Margin::same(12))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    widgets::badge(ui, &theme, "JAR IN RAM", theme.success);
+                    ui.label(RichText::new(format!("{} files", jar.files)).font(theme.small()).color(theme.on_surface));
+                    ui.label(RichText::new(format!("{} images", jar.images)).font(theme.small()).color(theme.on_surface));
+                    ui.label(RichText::new(format!("{} sounds", jar.sounds)).font(theme.small()).color(theme.on_surface));
+                    ui.label(RichText::new(format!("{} JSON", jar.json)).font(theme.small()).color(theme.on_surface));
+                    ui.label(RichText::new(format!("{} models", jar.model_json.saturating_sub(jar.model_failures))).font(theme.small()).color(theme.on_surface));
+                });
+                ui.label(RichText::new(&jar.path).font(theme.micro()).color(theme.faint));
+            });
+    }
+    ui.add_space(14.0);
+    ui.horizontal(|ui| {
+        widgets::segmented(
+            ui,
+            &theme,
+            &BrowseFilter::ALL,
+            &mut app.ui.browse_filter,
+            |filter| filter.label().to_string(),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            let response = widgets::search_field(ui, &theme, &mut app.ui.browse_query, "Find a resource");
+            if app.ui.focus_search {
+                response.request_focus();
+                app.ui.focus_search = false;
+            }
+        });
+    });
+    let query = app.ui.browse_query.trim().to_ascii_lowercase();
+    let filter = app.ui.browse_filter;
+
+    if matches!(filter, BrowseFilter::All | BrowseFilter::Atlas) {
+        if let Some(atlas) = &resources.atlas {
+            ui.add_space(12.0);
+            widgets::section_title(ui, &theme, "Block atlas", "The page the pre-client stitched and handed over");
+            ui.add_space(6.0);
+            egui::Frame::NONE
+                .fill(theme.card)
+                .stroke(Stroke::new(1.0, theme.outline))
+                .corner_radius(egui::CornerRadius::same(16))
+                .inner_margin(egui::Margin::same(16))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        let preview = resource_preview(
+                            ui,
+                            &theme,
+                            app.resource_atlas.as_ref(),
+                            Vec2::new(190.0, 116.0),
+                            egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                        );
+                        if preview.on_hover_text("Click to enlarge").clicked() {
+                            app.ui.atlas_open = true;
+                        }
+                        ui.vertical(|ui| {
+                            ui.label(RichText::new("minecraft:blocks").font(theme.subheading()).strong().color(theme.on_surface));
+                            ui.label(RichText::new(format!("{} × {} px · {} sprites", atlas.width, atlas.height, resources.sprites.len())).font(theme.small()).color(theme.on_surface_variant));
+                            ui.add_space(8.0);
+                            widgets::key_value(ui, &theme, "Owner", "libmatti pre-client");
+                            widgets::key_value(ui, &theme, "Pipeline", if resources.jar.is_some() { "JarPackResources → SpriteLoader" } else { "VanillaBlockTextures_Bootstrap" });
+                            widgets::key_value(ui, &theme, "Shared with", "launcher + game session");
+                        });
+                    });
+                });
+        } else {
+            ui.add_space(12.0);
+            widgets::empty_state(ui, &theme, Icon::Grid, "No atlas available", "Start the pre-client or check the C resource error in About.");
+        }
+    }
+
+    if matches!(filter, BrowseFilter::All | BrowseFilter::Atlas) {
+        ui.add_space(12.0);
+        egui::Frame::NONE
+            .fill(theme.card)
+            .stroke(Stroke::new(1.0, theme.outline))
+            .corner_radius(egui::CornerRadius::same(16))
+            .inner_margin(egui::Margin::same(16))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.vertical(|ui| {
+                        ui.label(
+                            RichText::new("ASSET INDEX")
+                                .font(theme.micro())
+                                .strong()
+                                .color(theme.primary),
+                        );
+                        ui.label(
+                            RichText::new("Music & records")
+                                .font(theme.subheading())
+                                .strong()
+                                .color(theme.on_surface),
+                        );
+                        ui.label(
+                            RichText::new(&app.songs_status)
+                                .font(theme.small())
+                                .color(theme.on_surface_variant),
+                        );
+                        if app.songs_loading {
+                            widgets::progress(ui, &theme, app.songs_progress, theme.primary);
+                        }
+                    });
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let label = if app.songs_loading {
+                            "Loading songs…"
+                        } else {
+                            "Fetch songs from asset index"
+                        };
+                        if widgets::primary_button(ui, &theme, label, Some(Icon::Download)).clicked() {
+                            app.fetch_songs();
+                        }
+                    });
+                });
+            });
+    }
+
+    if matches!(filter, BrowseFilter::All | BrowseFilter::Sprites) {
+        let matching: Vec<_> = resources
+            .sprites
+            .iter()
+            .filter(|sprite| query.is_empty() || sprite.name.to_ascii_lowercase().contains(&query))
+            .collect();
+        ui.add_space(18.0);
+        widgets::section_title(ui, &theme, "Stitched sprites", "UV regions that the atlas handed to the model baker");
+        ui.add_space(6.0);
+        if matching.is_empty() {
+            widgets::empty_state(ui, &theme, Icon::Layers, "No matching sprites", "Clear the search or switch the resource filter.");
+        } else {
+            let columns = ((ui.available_width() + 8.0) / 184.0).floor().max(1.0) as usize;
+            let rows = matching.len().div_ceil(columns);
+            egui::ScrollArea::vertical()
+                .id_salt("browse-sprite-grid")
+                .max_height(620.0)
+                .show_rows(ui, 128.0, rows, |ui, row_range| {
+                    for row in row_range {
+                        ui.horizontal(|ui| {
+                            for column in 0..columns {
+                                let Some(sprite) = matching.get(row * columns + column) else {
+                                    break;
+                                };
+                                egui::Frame::NONE
+                                    .fill(theme.card)
+                                    .stroke(Stroke::new(1.0, theme.outline))
+                                    .corner_radius(egui::CornerRadius::same(14))
+                                    .inner_margin(egui::Margin::same(10))
+                                    .show(ui, |ui| {
+                                        ui.set_width(174.0);
+                                        let uv = resources
+                                            .atlas
+                                            .as_ref()
+                                            .map(|atlas| {
+                                                egui::Rect::from_min_max(
+                                                    egui::pos2(
+                                                        sprite.x as f32 / atlas.width as f32,
+                                                        sprite.y as f32 / atlas.height as f32,
+                                                    ),
+                                                    egui::pos2(
+                                                        (sprite.x + sprite.width) as f32
+                                                            / atlas.width as f32,
+                                                        (sprite.y + sprite.height) as f32
+                                                            / atlas.height as f32,
+                                                    ),
+                                                )
+                                            })
+                                            .unwrap_or_else(|| {
+                                                egui::Rect::from_min_max(
+                                                    egui::pos2(0.0, 0.0),
+                                                    egui::pos2(1.0, 1.0),
+                                                )
+                                            });
+                                        if resource_preview(
+                                            ui,
+                                            &theme,
+                                            app.resource_atlas.as_ref(),
+                                            Vec2::new(154.0, 78.0),
+                                            uv,
+                                        )
+                                        .clicked()
+                                        {
+                                            app.ui.atlas_open = true;
+                                        }
+                                        ui.label(
+                                            RichText::new(short_resource_name(&sprite.name))
+                                                .font(theme.small())
+                                                .strong()
+                                                .color(theme.on_surface),
+                                        );
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "{} × {}  @ {}, {}",
+                                                sprite.width, sprite.height, sprite.x, sprite.y
+                                            ))
+                                            .font(theme.micro())
+                                            .color(theme.on_surface_variant),
+                                        );
+                                    });
+                            }
+                        });
+                    }
+                });
+        }
+    }
+
+    if matches!(filter, BrowseFilter::All | BrowseFilter::Models) {
+        let matching: Vec<_> = resources
+            .models
+            .iter()
+            .filter(|model| query.is_empty() || model.name.to_ascii_lowercase().contains(&query))
+            .collect();
+        ui.add_space(18.0);
+        widgets::section_title(ui, &theme, "Baked models", "Vanilla block models registered by the pre-client");
+        ui.add_space(6.0);
+        if matching.is_empty() {
+            widgets::empty_state(ui, &theme, Icon::Box, "No matching models", "Clear the search or switch the resource filter.");
+        } else {
+            egui::Frame::NONE
+                .fill(theme.card)
+                .stroke(Stroke::new(1.0, theme.outline))
+                .corner_radius(egui::CornerRadius::same(14))
+                .inner_margin(egui::Margin::same(12))
+                .show(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .id_salt("browse-model-list")
+                        .max_height(620.0)
+                        .show_rows(ui, 26.0, matching.len() + 1, |ui, row_range| {
+                            for row in row_range {
+                                ui.horizontal(|ui| {
+                                    if row == 0 {
+                                        ui.add_sized(
+                                            [430.0, 20.0],
+                                            egui::Label::new(
+                                                RichText::new("MODEL")
+                                                    .font(theme.micro())
+                                                    .color(theme.primary),
+                                            ),
+                                        );
+                                        ui.add_sized(
+                                            [110.0, 20.0],
+                                            egui::Label::new(
+                                                RichText::new("FACES")
+                                                    .font(theme.micro())
+                                                    .color(theme.primary),
+                                            ),
+                                        );
+                                        ui.label(
+                                            RichText::new("SOURCE")
+                                                .font(theme.micro())
+                                                .color(theme.primary),
+                                        );
+                                    } else if let Some(model) = matching.get(row - 1) {
+                                        ui.add_sized(
+                                            [430.0, 22.0],
+                                            egui::Label::new(
+                                                RichText::new(&model.name)
+                                                    .font(theme.small())
+                                                    .strong()
+                                                    .color(theme.on_surface),
+                                            )
+                                            .truncate(),
+                                        );
+                                        widgets::badge(
+                                            ui,
+                                            &theme,
+                                            &format!("{} quads", model.quads),
+                                            theme.secondary,
+                                        );
+                                        ui.label(
+                                            RichText::new(if resources.jar.is_some() {
+                                                "jar models/*.json"
+                                            } else {
+                                                "VanillaBlockModels_Bootstrap"
+                                            })
+                                            .font(theme.micro())
+                                            .color(theme.on_surface_variant),
+                                        );
+                                    }
+                                });
+                            }
+                        });
+                });
+        }
+    }
+
+    if matches!(filter, BrowseFilter::All | BrowseFilter::Textures) {
+        let matching: Vec<_> = resources
+            .textures
+            .iter()
+            .filter(|texture| query.is_empty() || texture.name.to_ascii_lowercase().contains(&query))
+            .collect();
+        ui.add_space(18.0);
+        widgets::section_title(ui, &theme, "Frontend textures", "Images decoded by the libmatti texture loader");
+        ui.add_space(6.0);
+        if matching.is_empty() {
+            widgets::empty_state(ui, &theme, Icon::Palette, "No matching textures", "The background and Steve are loaded on the first frame.");
+        } else {
+            let columns = ((ui.available_width() + 8.0) / 184.0).floor().max(1.0) as usize;
+            let rows = matching.len().div_ceil(columns);
+            egui::ScrollArea::vertical()
+                .id_salt("browse-texture-grid")
+                .max_height(620.0)
+                .show_rows(ui, 128.0, rows, |ui, row_range| {
+                    for row in row_range {
+                        ui.horizontal(|ui| {
+                            for column in 0..columns {
+                                let Some(texture) = matching.get(row * columns + column) else {
+                                    break;
+                                };
+                                // The C cache keeps all decoded pixels; only this
+                                // visible cell uploads its texture to the GPU.
+                                let texture = (*texture).clone();
+                                let preview = app.texture_preview(ui.ctx(), &texture);
+                                egui::Frame::NONE
+                                    .fill(theme.card)
+                                    .stroke(Stroke::new(1.0, theme.outline))
+                                    .corner_radius(egui::CornerRadius::same(14))
+                                    .inner_margin(egui::Margin::same(10))
+                                    .show(ui, |ui| {
+                                        ui.set_width(174.0);
+                                        resource_preview(
+                                            ui,
+                                            &theme,
+                                            preview,
+                                            Vec2::new(154.0, 78.0),
+                                            egui::Rect::from_min_max(
+                                                egui::pos2(0.0, 0.0),
+                                                egui::pos2(1.0, 1.0),
+                                            ),
+                                        );
+                                        ui.label(
+                                            RichText::new(short_resource_name(&texture.name))
+                                                .font(theme.small())
+                                                .strong()
+                                                .color(theme.on_surface),
+                                        )
+                                        .on_hover_text(&texture.name);
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "{} × {} px",
+                                                texture.width, texture.height
+                                            ))
+                                            .font(theme.micro())
+                                            .color(theme.on_surface_variant),
+                                        );
+                                    });
+                            }
+                        });
+                    }
+                });
+        }
+    }
+
+    if matches!(filter, BrowseFilter::All | BrowseFilter::TextureSwap) {
+        live_texture(
+            app,
+            ui,
+            &theme,
+            &resources.texture_files,
+            &resources.textures,
+            resources.jar.is_some(),
+        );
+    }
+
+    if matches!(filter, BrowseFilter::All | BrowseFilter::Json) {
+        live_json(app, ui, &theme, &resources.json_files);
+    }
+    atlas_zoom_window(app, ui.ctx());
+}
+
+fn live_texture(
+    app: &mut LauncherApp,
+    ui: &mut egui::Ui,
+    theme: &Theme,
+    files: &[String],
+    textures: &[launcher_c::TextureResource],
+    jar_loaded: bool,
+) {
+    ui.add_space(18.0);
+    widgets::section_title(
+        ui,
+        theme,
+        "Live texture swap",
+        "Replace a jar PNG, rebake the atlas and see the new pixels immediately",
+    );
+    if !jar_loaded {
+        widgets::empty_state(
+            ui,
+            theme,
+            Icon::Palette,
+            "Load a vanilla jar first",
+            "Texture replacement writes into the RAM-backed JarPackResources.",
+        );
+        return;
+    }
+
+    let dropped = ui.ctx().input(|input| {
+        input
+            .raw
+            .dropped_files
+            .iter()
+            .filter_map(|file| file.path.clone())
+            .find(|path| {
+                path.extension()
+                    .and_then(|extension| extension.to_str())
+                    .is_some_and(|extension| extension.eq_ignore_ascii_case("png"))
+            })
+    });
+    if let Some(path) = dropped {
+        app.load_texture_swap_file(ui.ctx(), &path);
+    }
+
+    ui.horizontal(|ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut app.ui.texture_swap_query)
+                .hint_text("Filter block, item, entity, GUI or particle textures")
+                .desired_width(380.0),
+        );
+        ui.label(
+            RichText::new(format!("{} jar PNGs", files.len()))
+                .font(theme.small())
+                .color(theme.on_surface_variant),
+        );
+        ui.label(
+            RichText::new("or drop a PNG anywhere on this page")
+                .font(theme.micro())
+                .color(theme.faint),
+        );
+    });
+
+    let query = app.ui.texture_swap_query.trim().to_ascii_lowercase();
+    let matching: Vec<&String> = files
+        .iter()
+        .filter(|name| query.is_empty() || name.to_ascii_lowercase().contains(&query))
+        .collect();
+    let current = app.ui.texture_swap_selected.clone();
+    let mut selected = None;
+    egui::Frame::NONE
+        .fill(theme.card)
+        .stroke(Stroke::new(1.0, theme.outline))
+        .corner_radius(egui::CornerRadius::same(14))
+        .inner_margin(egui::Margin::same(10))
+        .show(ui, |ui| {
+            egui::ScrollArea::vertical()
+                .id_salt("texture-swap-file-list")
+                .max_height(210.0)
+                .show_rows(ui, 22.0, matching.len(), |ui, row_range| {
+                    for row in row_range {
+                        let Some(name) = matching.get(row) else {
+                            continue;
+                        };
+                        if ui
+                            .selectable_label(current.as_deref() == Some(name.as_str()), *name)
+                            .clicked()
+                        {
+                            selected = Some((*name).clone());
+                        }
+                    }
+                });
+        });
+    if let Some(name) = selected {
+        app.ui.texture_swap_selected = Some(name.clone());
+        app.ui.texture_swap_status = format!("Selected {name}");
+    }
+
+    let selected = app.ui.texture_swap_selected.clone();
+    let mut load_file = false;
+    ui.add_space(8.0);
+    ui.horizontal(|ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut app.ui.texture_swap_file_path)
+                .hint_text("Path to the replacement PNG")
+                .desired_width(430.0),
+        );
+        load_file = widgets::secondary_button(ui, theme, "Load PNG", Some(Icon::Folder)).clicked();
+    });
+    if load_file {
+        let path = std::path::PathBuf::from(app.ui.texture_swap_file_path.trim());
+        if path.as_os_str().is_empty() {
+            app.ui.texture_swap_status = "Enter a PNG path first".into();
+        } else {
+            app.load_texture_swap_file(ui.ctx(), &path);
+        }
+    }
+
+    if let Some(name) = selected {
+        ui.add_space(10.0);
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(&name)
+                    .font(theme.small())
+                    .strong()
+                    .color(theme.on_surface),
+            );
+            if !app.texture_swap_bytes.is_empty() {
+                widgets::badge(
+                    ui,
+                    theme,
+                    &format!("{} bytes loaded", app.texture_swap_bytes.len()),
+                    theme.success,
+                );
+            }
+        });
+
+        let original = textures
+            .iter()
+            .find(|texture| texture.name == format!("jar:{name}"))
+            .and_then(|texture| app.texture_preview(ui.ctx(), texture).cloned());
+        let replacement = app.texture_swap_preview.clone();
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                widgets::label(ui, theme, "JAR TEXTURE", theme.primary, 9.5, true);
+                resource_preview(
+                    ui,
+                    theme,
+                    original.as_ref(),
+                    Vec2::new(220.0, 140.0),
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                );
+            });
+            ui.vertical(|ui| {
+                widgets::label(ui, theme, "REPLACEMENT", theme.primary, 9.5, true);
+                resource_preview(
+                    ui,
+                    theme,
+                    replacement.as_ref(),
+                    Vec2::new(220.0, 140.0),
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                );
+            });
+        });
+
+        ui.add_space(8.0);
+        let mut apply = false;
+        let mut restore = false;
+        ui.horizontal(|ui| {
+            ui.add_enabled_ui(!app.texture_swap_bytes.is_empty(), |ui| {
+                apply = widgets::primary_button(ui, theme, "Apply + rebake", Some(Icon::Refresh))
+                    .clicked();
+            });
+            restore = widgets::secondary_button(ui, theme, "Restore original", None).clicked();
+            ui.label(
+                RichText::new(&app.ui.texture_swap_status)
+                    .font(theme.micro())
+                    .color(theme.on_surface_variant),
+            );
+        });
+        if apply {
+            let bytes = app.texture_swap_bytes.clone();
+            app.rebake_texture(name, Some(bytes));
+        } else if restore {
+            app.rebake_texture(name, None);
+        }
+    } else {
+        ui.add_space(6.0);
+        ui.label(
+            RichText::new(&app.ui.texture_swap_status)
+                .font(theme.small())
+                .color(theme.on_surface_variant),
+        );
+    }
+}
+
+fn live_json(app: &mut LauncherApp, ui: &mut egui::Ui, theme: &Theme, files: &[String]) {
+    ui.add_space(18.0);
+    widgets::section_title(
+        ui,
+        theme,
+        "Live JSON",
+        "Edit a jar resource and rebake the complete resource set from RAM",
+    );
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut app.ui.json_query)
+                .hint_text("Filter model, blockstate, atlas or data JSON")
+                .desired_width(360.0),
+        );
+        ui.label(
+            RichText::new(format!("{} JSON resources", files.len()))
+                .font(theme.small())
+                .color(theme.on_surface_variant),
+        );
+    });
+
+    let query = app.ui.json_query.trim().to_ascii_lowercase();
+    let matching: Vec<&String> = files
+        .iter()
+        .filter(|name| query.is_empty() || name.to_ascii_lowercase().contains(&query))
+        .collect();
+    let current = app.ui.json_selected.clone();
+    let mut selected = None;
+    egui::Frame::NONE
+        .fill(theme.card)
+        .stroke(Stroke::new(1.0, theme.outline))
+        .corner_radius(egui::CornerRadius::same(14))
+        .inner_margin(egui::Margin::same(10))
+        .show(ui, |ui| {
+            egui::ScrollArea::vertical()
+                .id_salt("json-file-list")
+                .max_height(210.0)
+                .show_rows(ui, 22.0, matching.len(), |ui, row_range| {
+                    for row in row_range {
+                        let Some(name) = matching.get(row) else {
+                            continue;
+                        };
+                        if ui
+                            .selectable_label(current.as_deref() == Some(name.as_str()), *name)
+                            .clicked()
+                        {
+                            selected = Some((*name).clone());
+                        }
+                    }
+                });
+        });
+    if let Some(name) = selected {
+        app.ui.json_editor = launcher_c::json_text(&name).unwrap_or_default();
+        app.ui.json_selected = Some(name.clone());
+        app.ui.json_status = format!("Loaded {name}");
+    }
+
+    if let Some(name) = app.ui.json_selected.clone() {
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(&name)
+                    .font(theme.small())
+                    .strong()
+                    .color(theme.on_surface),
+            );
+            ui.label(
+                RichText::new(&app.ui.json_status)
+                    .font(theme.micro())
+                    .color(theme.on_surface_variant),
+            );
+        });
+        egui::Frame::NONE
+            .fill(theme.bg)
+            .stroke(Stroke::new(1.0, theme.outline))
+            .corner_radius(egui::CornerRadius::same(12))
+            .inner_margin(egui::Margin::same(10))
+            .show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .id_salt("json-code-editor")
+                    .max_height(360.0)
+                    .show(ui, |ui| {
+                        ui.add(
+                            egui::TextEdit::multiline(&mut app.ui.json_editor)
+                                .code_editor()
+                                .desired_rows(18)
+                                .desired_width(f32::INFINITY),
+                        );
+                    });
+            });
+        ui.add_space(8.0);
+        let mut apply = false;
+        let mut reset = false;
+        ui.horizontal(|ui| {
+            apply = widgets::primary_button(ui, theme, "Apply + rebake", Some(Icon::Refresh)).clicked();
+            reset = widgets::secondary_button(ui, theme, "Reset", None).clicked();
+        });
+        if reset {
+            app.ui.json_editor = launcher_c::json_text(&name).unwrap_or_default();
+            app.ui.json_status = "Reverted to the jar contents".into();
+        }
+        if apply {
+            let json = app.ui.json_editor.clone();
+            app.rebake_json(name, json);
+        }
+    }
+}
+
+fn atlas_zoom_window(app: &mut LauncherApp, ctx: &egui::Context) {
+    if !app.ui.atlas_open {
+        return;
+    }
+    let Some(atlas) = app.resources.atlas.as_ref() else {
+        app.ui.atlas_open = false;
+        return;
+    };
+    let atlas = atlas.clone();
+    let texture = app.resource_atlas.clone();
+    let mut open = app.ui.atlas_open;
+    let mut zoom = app.ui.atlas_zoom;
+    egui::Window::new("Block atlas")
+        .id(egui::Id::new("atlas-zoom-window"))
+        .open(&mut open)
+        .default_width(940.0)
+        .default_height(680.0)
+        .resizable(true)
+        .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new(format!("{} × {} px", atlas.width, atlas.height))
+                        .strong(),
+                );
+                ui.add(
+                    egui::Slider::new(&mut zoom, 0.5..=4.0)
+                        .logarithmic(true)
+                        .text("zoom"),
+                );
+                if ui.button("100%").clicked() {
+                    zoom = 1.0;
+                }
+            });
+            let size = Vec2::new(atlas.width as f32 * zoom, atlas.height as f32 * zoom);
+            egui::ScrollArea::both()
+                .id_salt("atlas-zoom-scroll")
+                .auto_shrink([false, false])
+                .max_height(560.0)
+                .show(ui, |ui| {
+                    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+                    if let Some(texture) = &texture {
+                        ui.painter().image(
+                            texture.id(),
+                            rect,
+                            egui::Rect::from_min_max(
+                                egui::pos2(0.0, 0.0),
+                                egui::pos2(1.0, 1.0),
+                            ),
+                            Color32::WHITE,
+                        );
+                    } else {
+                        ui.painter().rect_filled(rect, 0.0, Color32::from_rgb(18, 18, 18));
+                    }
+                });
+        });
+    app.ui.atlas_open = open;
+    app.ui.atlas_zoom = zoom;
+}
+
+fn resource_preview(
+    ui: &mut egui::Ui,
+    theme: &Theme,
+    texture: Option<&egui::TextureHandle>,
+    size: Vec2,
+    uv: egui::Rect,
+) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+    ui.painter().rect_filled(rect, 10.0, theme.bg);
+    ui.painter().rect_stroke(rect, 10.0, Stroke::new(1.0, theme.outline), egui::StrokeKind::Inside);
+    if let Some(texture) = texture {
+        ui.painter().image(
+            texture.id(),
+            rect.shrink(5.0),
+            uv,
+            Color32::WHITE,
+        );
+    } else {
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            "no preview",
+            theme.micro(),
+            theme.faint,
+        );
+    }
+    response
+}
+
+fn short_resource_name(name: &str) -> &str {
+    name.rsplit(|character| character == '/' || character == '\\')
+        .next()
+        .unwrap_or(name)
+}
+
 fn about_settings(app: &mut LauncherApp, ui: &mut egui::Ui) {
     let theme = app.theme;
     widgets::section_title(ui, &theme, "Build", "Versions and runtime information");
     widgets::key_value(ui, &theme, "Launcher", env!("CARGO_PKG_VERSION"));
     widgets::key_value(ui, &theme, "Platform", &format!("{} {}", launcher_core::platform::Platform::current().name(), launcher_core::platform::arch()));
     widgets::key_value(ui, &theme, "Game binary", app.store.settings.game_binary.as_ref().map(|path| path.display().to_string()).unwrap_or_else(|| "auto".into()).as_str());
+    widgets::key_value(ui, &theme, "Resources", &app.resource_status);
     widgets::key_value(ui, &theme, "Profiles", &app.store.profiles.len().to_string());
     widgets::key_value(ui, &theme, "Accounts", &app.store.accounts.len().to_string());
     ui.add_space(8.0);

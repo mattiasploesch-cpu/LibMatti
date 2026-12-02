@@ -72,6 +72,23 @@ void LIBMATTI_MC_CloudRenderer_Render(LIBMATTI_MC_CloudRenderer *renderer,
 // Java: public void markForRebuild()
 void LIBMATTI_MC_CloudRenderer_MarkForRebuild(LIBMATTI_MC_CloudRenderer *renderer);
 
+// The cell selection + CPU mesh rebuild part of render(), usable without a GL
+// context (the Vulkan cloud pass). Returns 0 when the clouds are off.
+int LIBMATTI_MC_CloudRenderer_Prepare(LIBMATTI_MC_CloudRenderer *renderer,
+                                      LIBMATTI_MC_CloudStatus status,
+                                      float cloudHeight,
+                                      double camX, double camY, double camZ,
+                                      long gameTime, float partialTick,
+                                      int cloudRangeCells);
+const float *LIBMATTI_MC_CloudRenderer_GetMesh(const LIBMATTI_MC_CloudRenderer *renderer,
+                                               int *vertexCount);
+int LIBMATTI_MC_CloudRenderer_GetRevision(const LIBMATTI_MC_CloudRenderer *renderer);
+void LIBMATTI_MC_CloudRenderer_GetOrigin(const LIBMATTI_MC_CloudRenderer *renderer,
+                                         float origin[3]);
+// RGBA8 copy of the cloud cells for backends that own their texture.
+unsigned char *LIBMATTI_MC_CloudRenderer_CreateTextureRGBA(const LIBMATTI_MC_CloudRenderer *renderer,
+                                                           int *width, int *height);
+
 #ifdef __cplusplus
 }
 #endif

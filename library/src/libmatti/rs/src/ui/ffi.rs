@@ -33,10 +33,20 @@ extern "C" {
     fn LIBMATTI_UI_MainWindow_Update();
     fn LIBMATTI_UI_MainWindow_Draw(time: f64);
     fn LIBMATTI_UI_MainWindow_ShouldClose() -> c_int;
+    fn LIBMATTI_UI_MainWindow_CurrentScreen() -> c_int;
     fn LIBMATTI_UI_MainWindow_TakeRestart(
         selection: *mut c_char,
         selection_size: c_int,
         fullscreen: *mut c_int,
+    ) -> c_int;
+    fn LIBMATTI_UI_MainWindow_TakeWorldLaunch(
+        name: *mut c_char,
+        name_size: c_int,
+        game_mode: *mut c_int,
+        difficulty: *mut c_int,
+        cheats: *mut c_int,
+        world_type: *mut c_int,
+        seed: *mut i64,
     ) -> c_int;
 
     fn LIBMATTI_UI_WindowWidth() -> c_int;
@@ -51,6 +61,19 @@ extern "C" {
         scale: c_int,
         shadow: c_int,
     );
+
+    fn LIBMATTI_MC_Minecraft_RunWorld(
+        width: c_int,
+        height: c_int,
+        fullscreen: c_int,
+        username: *const c_char,
+        world_name: *const c_char,
+        game_mode: c_int,
+        difficulty: c_int,
+        cheats: c_int,
+        world_type: c_int,
+        seed: i64,
+    ) -> c_int;
 }
 
 fn string_from(pointer: *const c_char) -> String {
@@ -129,6 +152,89 @@ pub fn main_window_draw(time: f64) {
 
 pub fn main_window_should_close() -> bool {
     unsafe { LIBMATTI_UI_MainWindow_ShouldClose() != 0 }
+}
+
+pub fn main_window_current_screen() -> i32 {
+    unsafe { LIBMATTI_UI_MainWindow_CurrentScreen() }
+}
+
+#[derive(Clone, Debug)]
+pub struct WorldLaunch {
+    pub name: String,
+    pub game_mode: i32,
+    pub difficulty: i32,
+    pub cheats: bool,
+    pub world_type: i32,
+    pub seed: i64,
+}
+
+impl Default for WorldLaunch {
+    fn default() -> Self {
+        Self {
+            name: "World".to_string(),
+            game_mode: 0,
+            difficulty: 2,
+            cheats: false,
+            world_type: 0,
+            seed: 0,
+        }
+    }
+}
+
+pub fn take_world_launch() -> Option<WorldLaunch> {
+    let mut name = [0 as c_char; 64];
+    let mut game_mode: c_int = 0;
+    let mut difficulty: c_int = 2;
+    let mut cheats: c_int = 0;
+    let mut world_type: c_int = 0;
+    let mut seed: i64 = 0;
+    let taken = unsafe {
+        LIBMATTI_UI_MainWindow_TakeWorldLaunch(
+            name.as_mut_ptr(),
+            name.len() as c_int,
+            &mut game_mode,
+            &mut difficulty,
+            &mut cheats,
+            &mut world_type,
+            &mut seed,
+        ) != 0
+    };
+    if !taken {
+        return None;
+    }
+    Some(WorldLaunch {
+        name: string_from(name.as_ptr()),
+        game_mode: game_mode as i32,
+        difficulty: difficulty as i32,
+        cheats: cheats != 0,
+        world_type: world_type as i32,
+        seed,
+    })
+}
+
+pub fn run_world(
+    width: i32,
+    height: i32,
+    fullscreen: bool,
+    username: &str,
+    world: &WorldLaunch,
+) -> i32 {
+    let username = CString::new(username).unwrap_or_default();
+    let world_name = CString::new(world.name.as_str()).unwrap_or_default();
+    unsafe {
+        LIBMATTI_MC_Minecraft_RunWorld(
+            width,
+            height,
+            if fullscreen { 1 } else { 0 },
+            username.as_ptr(),
+            world_name.as_ptr(),
+            world.game_mode as c_int,
+            world.difficulty as c_int,
+            if world.cheats { 1 } else { 0 },
+            world.world_type as c_int,
+            world.seed,
+        )
+    }
 }
 
 pub fn main_window_take_restart() -> Option<(String, bool)> {

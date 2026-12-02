@@ -11,6 +11,7 @@
 #include "libmatti/net/minecraft/client/renderer/texture/atlas/SpriteSourceList.h"
 #include "libmatti/net/minecraft/util/Mth.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -132,6 +133,19 @@ static LIBMATTI_MC_SpriteLoader_Preparations *stitch(LIBMATTI_MC_SpriteLoader *l
     GatherContext context = {contents, count, preparations, (LIBMATTI_MC_Identifier *) atlas};
     LIBMATTI_MC_Stitcher_GatherSprites(stitcher, &context, gather_callback);
 
+// Java: Preparations carries the missing sprite by identity. The atlas
+    // builder checks it before accepting the stitched page; leaving it NULL
+    // made every jar atlas look broken and forced the procedural fallback.
+    for (size_t i = 0; i < preparations->spriteCount; i++)
+    {
+        LIBMATTI_MC_Identifier *name = preparations->sprites[i]->contents->name;
+        if (name != NULL && strcmp(name->path, "missingno") == 0)
+        {
+            preparations->missing = preparations->sprites[i];
+            break;
+        }
+    }
+
 // Java: map.values().forEach(contents -> increaseMipLevel(l1)) - after
     // gathering, every sprite's mip chain grows to the effective level.
     for (size_t i = 0; i < preparations->spriteCount; i++)
@@ -153,6 +167,9 @@ LIBMATTI_MC_SpriteLoader_Preparations *LIBMATTI_MC_SpriteLoader_LoadAndStitch(
     size_t entryCount = 0;
     LIBMATTI_MC_SpriteResourceEntry *entries =
         LIBMATTI_MC_SpriteSourceList_Run(sources, sourceCount, resourceManager, &entryCount);
+    if (getenv("MATTI_ATLAS_DEBUG") != NULL)
+        fprintf(stderr, "[ATLAS] atlas '%s': %zu source(s), %zu sprite resource(s)\n",
+                loader->location->path, sourceCount, entryCount);
 
 // Java: builder.add(p -> MissingTextureAtlasSprite.create()) runs first
     size_t spriteCount = entryCount + 1;

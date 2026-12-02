@@ -39,6 +39,11 @@ typedef struct SkyBuffer
     int vertexCount;
     int indexCount;
 
+    // CPU copy of the vertices for backends that build their own GPU buffers
+    // (the Vulkan sky pass). Interleaved exactly like the GL uploads.
+    float *cpuVertices;
+    int cpuVertexFloats;
+
 } SkyBuffer;
 
 struct LIBMATTI_MC_SkyRenderer
@@ -90,10 +95,24 @@ static void celestial_quad_uv(float u0, float v0, float u1, float v1, float *out
     out[6] = u0; out[7] = v1;
 }
 
+static void sky_buffer_store_cpu(SkyBuffer *buffer, const float *vertices, int floatCount)
+{
+    free(buffer->cpuVertices);
+    buffer->cpuVertices = NULL;
+    buffer->cpuVertexFloats = 0;
+    if (vertices == NULL || floatCount <= 0)
+        return;
+    buffer->cpuVertices = malloc(sizeof(float) * (size_t) floatCount);
+    if (buffer->cpuVertices == NULL)
+        return;
+    memcpy(buffer->cpuVertices, vertices, sizeof(float) * (size_t) floatCount);
+    buffer->cpuVertexFloats = floatCount;
+}
+
 // Java: private static GpuBuffer buildCelestialQuad(String, TextureAtlasSprite)
 // - the 4-vertex quad over (-1..1, y=0, -1..1) with the sprite UVs, uploaded
 // through the device (the port: one static VBO).
-static int build_celestial_quad(unsigned int *outVbo, const float *uv)
+static int build_celestial_quad(SkyBuffer *buffer, const float *uv)
 {
     float vertices[4 * POS_TEX_VERT_SIZE / 4];
 
@@ -108,14 +127,18 @@ static int build_celestial_quad(unsigned int *outVbo, const float *uv)
         vertices[i * 5 + 3] = quadUv[i][0];
         vertices[i * 5 + 4] = quadUv[i][1];
     }
+    // The Vulkan backend has no GL context: its geometry is the CPU copy, so
+    // store it before touching the GL buffer (glGenBuffers returns 0 there).
+    buffer->vertexCount = 4;
+    sky_buffer_store_cpu(buffer, vertices, 4 * 5);
     unsigned int vbos[1];
     LIBMATTI_GL_glGenBuffers(1, vbos);
     if (vbos[0] == 0)
-        return 0;
+        return buffer->cpuVertices != NULL;
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, vbos[0]);
     LIBMATTI_GL_glBufferData(LIBMATTI_GL_GL_ARRAY_BUFFER, sizeof(vertices), vertices, LIBMATTI_GL_GL_STATIC_DRAW);
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, 0);
-    *outVbo = vbos[0];
+    buffer->vbo = vbos[0];
     return 1;
 }
 
@@ -135,7 +158,7 @@ static int build_sun_quad(SkyBuffer *buffer, const LIBMATTI_MC_TextureAtlas *atl
     float uv[8];
     celestial_quad_uv(u0, v0, u1, v1, uv);
     buffer->indexCount = 6;
-    return build_celestial_quad(&buffer->vbo, uv);
+    return build_celestial_quad(buffer, uv);
 }
 
 // Java: private static GpuBuffer buildMoonPhases(TextureAtlas) - one quad per
@@ -172,15 +195,17 @@ static int build_moon_phases(SkyBuffer *buffer, const LIBMATTI_MC_TextureAtlas *
             vertices[v * 5 + 4] = quadUv[i][1];
         }
     }
+    buffer->vertexCount = LIBMATTI_MC_MoonPhase_COUNT * 4;
+    buffer->indexCount = LIBMATTI_MC_MoonPhase_COUNT * 6;
+    sky_buffer_store_cpu(buffer, vertices, LIBMATTI_MC_MoonPhase_COUNT * 4 * 5);
     unsigned int vbos[1];
     LIBMATTI_GL_glGenBuffers(1, vbos);
     if (vbos[0] == 0)
-        return 0;
+        return buffer->cpuVertices != NULL;
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, vbos[0]);
     LIBMATTI_GL_glBufferData(LIBMATTI_GL_GL_ARRAY_BUFFER, sizeof(vertices), vertices, LIBMATTI_GL_GL_STATIC_DRAW);
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, 0);
     buffer->vbo = vbos[0];
-    buffer->indexCount = LIBMATTI_MC_MoonPhase_COUNT * 6;
     return 1;
 }
 
@@ -231,12 +256,14 @@ static int build_stars(LIBMATTI_MC_SkyRenderer *renderer)
     renderer->starIndexCount = vertexCount / 4 * 6;
     renderer->starBuffer.vertexCount = vertexCount;
     renderer->starBuffer.indexCount = renderer->starIndexCount;
+    // CPU geometry first: Vulkan has no GL context to create the VBO.
+    sky_buffer_store_cpu(&renderer->starBuffer, vertices, vertexCount * 3);
     unsigned int vbos[1];
     LIBMATTI_GL_glGenBuffers(1, vbos);
     if (vbos[0] == 0)
     {
         free(vertices);
-        return 0;
+        return renderer->starBuffer.cpuVertices != NULL;
     }
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, vbos[0]);
     LIBMATTI_GL_glBufferData(LIBMATTI_GL_GL_ARRAY_BUFFER, (long) vertexCount * POS_VERT_SIZE, vertices,
@@ -280,17 +307,18 @@ static int build_sky_disc(SkyBuffer *buffer, float y)
     float vertices[24 * 3];
     int count = 0;
     fill_sky_disc(vertices, y, &count);
+    buffer->vertexCount = count;
+    buffer->indexCount = 0;
+    sky_buffer_store_cpu(buffer, vertices, count * 3);
     unsigned int vbos[1];
     LIBMATTI_GL_glGenBuffers(1, vbos);
     if (vbos[0] == 0)
-        return 0;
+        return buffer->cpuVertices != NULL;
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, vbos[0]);
     LIBMATTI_GL_glBufferData(LIBMATTI_GL_GL_ARRAY_BUFFER, (long) count * POS_VERT_SIZE, vertices,
                              LIBMATTI_GL_GL_STATIC_DRAW);
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, 0);
     buffer->vbo = vbos[0];
-    buffer->vertexCount = count;
-    buffer->indexCount = 0;
     return 1;
 }
 
@@ -326,17 +354,18 @@ static int build_sunrise_fan(SkyBuffer *buffer)
         vertices[count * 5 + 3] = ring[i + 1][3]; vertices[count * 5 + 4] = ring[i + 1][4];
         count++;
     }
+    buffer->vertexCount = count;
+    buffer->indexCount = 0;
+    sky_buffer_store_cpu(buffer, vertices, count * 5);
     unsigned int vbos[1];
     LIBMATTI_GL_glGenBuffers(1, vbos);
     if (vbos[0] == 0)
-        return 0;
+        return buffer->cpuVertices != NULL;
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, vbos[0]);
     LIBMATTI_GL_glBufferData(LIBMATTI_GL_GL_ARRAY_BUFFER, (long) count * POS_COLOR_VERT_SIZE, vertices,
                              LIBMATTI_GL_GL_STATIC_DRAW);
     LIBMATTI_GL_glBindBuffer(LIBMATTI_GL_GL_ARRAY_BUFFER, 0);
     buffer->vbo = vbos[0];
-    buffer->vertexCount = count;
-    buffer->indexCount = 0;
     return 1;
 }
 
@@ -582,7 +611,34 @@ void LIBMATTI_MC_SkyRenderer_Free(LIBMATTI_MC_SkyRenderer *renderer)
     if (renderer->celestialProgram != 0) LIBMATTI_GL_glDeleteProgram(renderer->celestialProgram);
     if (renderer->starsProgram != 0) LIBMATTI_GL_glDeleteProgram(renderer->starsProgram);
     if (renderer->sunriseProgram != 0) LIBMATTI_GL_glDeleteProgram(renderer->sunriseProgram);
+    free(renderer->starBuffer.cpuVertices);
+    free(renderer->topSkyBuffer.cpuVertices);
+    free(renderer->bottomSkyBuffer.cpuVertices);
+    free(renderer->sunBuffer.cpuVertices);
+    free(renderer->moonBuffer.cpuVertices);
+    free(renderer->sunriseBuffer.cpuVertices);
     free(renderer);
+}
+
+// The Vulkan backend builds its own static buffers from these CPU copies; the
+// GL path never asks for them.
+int LIBMATTI_MC_SkyRenderer_GetGeometry(const LIBMATTI_MC_SkyRenderer *renderer,
+                                        LIBMATTI_MC_SkyGeometry *out)
+{
+    if (renderer == NULL || out == NULL)
+        return 0;
+    out->topDisc = renderer->topSkyBuffer.cpuVertices;
+    out->topDiscFloats = renderer->topSkyBuffer.cpuVertexFloats;
+    out->sun = renderer->sunBuffer.cpuVertices;
+    out->sunFloats = renderer->sunBuffer.cpuVertexFloats;
+    out->moon = renderer->moonBuffer.cpuVertices;
+    out->moonFloats = renderer->moonBuffer.cpuVertexFloats;
+    out->stars = renderer->starBuffer.cpuVertices;
+    out->starFloats = renderer->starBuffer.cpuVertexFloats;
+    out->sunrise = renderer->sunriseBuffer.cpuVertices;
+    out->sunriseFloats = renderer->sunriseBuffer.cpuVertexFloats;
+    return out->topDisc != NULL && out->sun != NULL && out->moon != NULL
+           && out->stars != NULL && out->sunrise != NULL;
 }
 
 

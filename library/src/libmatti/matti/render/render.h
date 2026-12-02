@@ -16,6 +16,9 @@
 
 #include <stdint.h>
 
+// Include SubmitNodeCollector for LIBMATTI_MC_SubmitNodeCollector type
+#include "libmatti/matti/render/submit_node_collector.h"
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -204,10 +207,113 @@ void *LIBMATTI_Render_GetNativeWindow(const LIBMATTI_Renderer *renderer);
 
 const uint32_t *LIBMATTI_Render_GetPixels(const LIBMATTI_Renderer *renderer);
 
+// Writable view of the same framebuffer for the UI's software compositor.
+// The buffer is valid until the next resize or destroy.
+uint32_t *LIBMATTI_Render_GetPixelsMutable(LIBMATTI_Renderer *renderer);
+
 
 
 
 int LIBMATTI_Render_SavePPM(const LIBMATTI_Renderer *renderer, const char *path);
+
+// ---------------------------------------------------------------------------
+// Optional 3D world-pass hooks. The OpenGL world path keeps using the game's
+// existing GL renderer; the Vulkan backend implements these hooks so the same
+// world loop can drive either API.
+// ---------------------------------------------------------------------------
+// opaqueIndexCount splits the index buffer: [0, opaqueIndexCount) draws with
+// depth writes, the rest is the blended translucent layer.
+int LIBMATTI_Render_WorldUploadMesh(LIBMATTI_Renderer *renderer, const void *vertices,
+                                    long vertexBytes, const uint32_t *indices, int indexCount,
+                                    int opaqueIndexCount);
+int LIBMATTI_Render_WorldUploadAtlas(LIBMATTI_Renderer *renderer, const void *pixels,
+                                     int width, int height);
+void LIBMATTI_Render_WorldDraw(LIBMATTI_Renderer *renderer, const float *mvp,
+                               float clearRed, float clearGreen, float clearBlue);
+// Distance fog for the terrain pass (Java: RenderSystem.setShaderFog). The
+// streamed chunk window ends at the render distance; without this the cut-off
+// looks like a floating terrain edge. The OpenGL path sets its own uniforms.
+void LIBMATTI_Render_WorldSetFog(LIBMATTI_Renderer *renderer, float cameraX, float cameraY,
+                                 float cameraZ, float red, float green, float blue,
+                                 float start, float end);
+int LIBMATTI_Render_WorldIsReady(const LIBMATTI_Renderer *renderer);
+
+// Extra world layers: the sky pass (disc, sunrise, sun, moon, stars) draws
+// before the terrain, the clouds after it. Vertices are interleaved as
+// position float3 + uv float2 + colour uint8x4 (stride 24). Passing no texture
+// pixels binds a 1x1 white texture, so the tint carries the whole colour.
+typedef enum LIBMATTI_RenderWorldLayer
+{
+    LIBMATTI_WORLD_LAYER_SKY_DISC = 0,
+    LIBMATTI_WORLD_LAYER_SKY_SUNRISE,
+    LIBMATTI_WORLD_LAYER_SKY_SUN,
+    LIBMATTI_WORLD_LAYER_SKY_MOON,
+    LIBMATTI_WORLD_LAYER_SKY_STARS,
+    LIBMATTI_WORLD_LAYER_CLOUDS,
+    LIBMATTI_WORLD_LAYER_COUNT
+} LIBMATTI_RenderWorldLayer;
+
+int LIBMATTI_Render_WorldUploadLayer(LIBMATTI_Renderer *renderer, int layer,
+                                     const void *vertices, long vertexBytes,
+                                     const uint32_t *indices, int indexCount,
+                                     const void *texturePixels, int textureWidth,
+                                     int textureHeight, int textureRepeat);
+void LIBMATTI_Render_WorldDrawLayer(LIBMATTI_Renderer *renderer, int layer,
+                                    const float *mvp, const float *origin,
+                                    float red, float green, float blue, float alpha);
+
+// Overlay geometry drawn after the terrain: the first-person arms/held block
+// (textured triangles, no depth test - the GL path clears the depth buffer
+// before the hand pass) and world-space lines (block outline + F3 debug).
+// Vertices use the same 24-byte layout as the world layers; the LINES slot is
+// drawn as a line list with depth test and without depth writes.
+typedef enum LIBMATTI_RenderOverlaySlot
+{
+    LIBMATTI_OVERLAY_HANDS_ARMS = 0,
+    LIBMATTI_OVERLAY_HANDS_BLOCK,
+    LIBMATTI_OVERLAY_LINES,
+    LIBMATTI_OVERLAY_COUNT
+} LIBMATTI_RenderOverlaySlot;
+
+// Re-uploads the geometry every frame; the texture is created on the first
+// call that passes pixels and then reused (pass NULL afterwards).
+int LIBMATTI_Render_WorldUploadOverlay(LIBMATTI_Renderer *renderer, int slot,
+                                       const void *vertices, long vertexBytes,
+                                       const void *texturePixels, int textureWidth,
+                                       int textureHeight);
+void LIBMATTI_Render_WorldDrawOverlay(LIBMATTI_Renderer *renderer, int slot,
+                                      const float *mvp, float red, float green, float blue,
+                                      float alpha);
+
+// 2D UI overlay: the CPU-composited ARGB frame (top-down, transparent where
+// nothing was drawn) is blended over the world frame at present time.
+int LIBMATTI_Render_WorldSetOverlayImage(LIBMATTI_Renderer *renderer, const uint32_t *pixels,
+                                         int width, int height);
+void LIBMATTI_Render_WorldClearOverlayImage(LIBMATTI_Renderer *renderer);
+
+// ---------------------------------------------------------------------------
+// Vulkan SubmitNodeCollector - for BlockEntity rendering
+// ---------------------------------------------------------------------------
+// Opaque handle to the Vulkan-backed submit node collector
+typedef struct LIBMATTI_VulkanSubmitNodeCollector LIBMATTI_VulkanSubmitNodeCollector;
+
+// Create a Vulkan-backed SubmitNodeCollector for the given backend.
+// The backend must be a valid LIBMATTI_VulkanBackend instance.
+// Returns NULL on failure.
+LIBMATTI_MC_SubmitNodeCollector *LIBMATTI_Render_VulkanCreateSubmitNodeCollector(void *vulkan_backend);
+
+// Destroy a Vulkan SubmitNodeCollector created by LIBMATTI_Render_VulkanCreateSubmitNodeCollector.
+void LIBMATTI_Render_VulkanDestroySubmitNodeCollector(LIBMATTI_MC_SubmitNodeCollector *collector);
+
+// Reset the collector for a new frame (call at start of frame before submitting BlockEntities).
+// frame_index should match the current frame in flight (0 or 1 for double-buffering).
+void LIBMATTI_Render_VulkanSubmitNodeCollector_ResetFrame(LIBMATTI_MC_SubmitNodeCollector *collector, uint32_t frame_index);
+
+// Update the MVP matrix for the collector (call when world MVP changes).
+void LIBMATTI_Render_VulkanSubmitNodeCollector_SetMVP(LIBMATTI_MC_SubmitNodeCollector *collector, const float mvp[16]);
+
+// Update the camera position for the collector.
+void LIBMATTI_Render_VulkanSubmitNodeCollector_SetCameraPos(LIBMATTI_MC_SubmitNodeCollector *collector, const float camera_pos[3]);
 
 #ifdef __cplusplus
 }

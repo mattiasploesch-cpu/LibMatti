@@ -92,8 +92,10 @@ int LIBMATTI_MC_TextureAtlas_Upload(LIBMATTI_MC_TextureAtlas *atlas, LIBMATTI_MC
     {
         LIBMATTI_MC_TextureAtlasSprite *sprite = atlas->sprites[i];
         LIBMATTI_B3D_NativeImage *image = sprite->contents->byMipLevel[0];
-        if (image == NULL)
+        if (image == NULL) {
+            LIBMATTI_ML_Logger_Warn(LOGGER(), NULL, "Missing image for sprite: %s", sprite->contents->name->path);
             continue;
+        }
 
 // Java: the first frame blits the sprite into its atlas region -
         // TexSubImage2D at (x, y) with the sprite size.
@@ -112,7 +114,9 @@ LIBMATTI_MC_TextureAtlasSprite *LIBMATTI_MC_TextureAtlas_GetSprite(const LIBMATT
     {
         LIBMATTI_MC_Identifier *name = atlas->sprites[i]->contents->name;
         if (strcmp(name->namespace, spriteId->namespace) == 0 && strcmp(name->path, spriteId->path) == 0)
+        {
             return atlas->sprites[i];
+        }
     }
 // Java: getOrDefault(sprite, missingSprite)
     return atlas->missingSprite;
@@ -123,6 +127,12 @@ LIBMATTI_MC_TextureAtlasSprite *LIBMATTI_MC_TextureAtlas_GetSprite(const LIBMATT
 // its references here when told.
 void LIBMATTI_MC_TextureAtlas_ClearTextureData(LIBMATTI_MC_TextureAtlas *atlas)
 {
+    if (atlas->sprites != NULL)
+    {
+        for (size_t i = 0; i < atlas->spriteCount; i++)
+            LIBMATTI_MC_TextureAtlasSprite_Free(atlas->sprites[i]);
+        free(atlas->sprites);
+    }
     atlas->sprites = NULL;
     atlas->spriteCount = 0;
     atlas->missingSprite = NULL;
@@ -150,7 +160,13 @@ void LIBMATTI_MC_TextureAtlas_Free(LIBMATTI_MC_TextureAtlas *atlas)
     if (atlas == NULL)
         return;
     LIBMATTI_MC_AbstractTexture_Close(&atlas->base);
-    free(atlas->sprites);
+    // Free individual sprites (which free their SpriteContents and images)
+    if (atlas->sprites != NULL)
+    {
+        for (size_t i = 0; i < atlas->spriteCount; i++)
+            LIBMATTI_MC_TextureAtlasSprite_Free(atlas->sprites[i]);
+        free(atlas->sprites);
+    }
     LIBMATTI_MC_Identifier_Free(atlas->location);
     free(atlas);
 }

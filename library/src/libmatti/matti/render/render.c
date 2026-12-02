@@ -670,6 +670,11 @@ const uint32_t *LIBMATTI_Render_GetPixels(const LIBMATTI_Renderer *renderer)
     return renderer != NULL ? renderer->pixels : NULL;
 }
 
+uint32_t *LIBMATTI_Render_GetPixelsMutable(LIBMATTI_Renderer *renderer)
+{
+    return renderer != NULL ? renderer->pixels : NULL;
+}
+
 int LIBMATTI_Render_SavePPM(const LIBMATTI_Renderer *renderer, const char *path)
 {
     if (renderer == NULL || path == NULL)
